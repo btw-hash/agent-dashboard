@@ -1,7 +1,7 @@
 import './events.css';
 import { panel, CLOSE } from './shell/panels.js';
 import { INK, LW, LH, text, hexA } from './engine/pixel.js';
-import { NODE, WINS, bfs } from './world/plan.js';
+import { NODE, WINS, ROOMS, DW, bfs } from './world/plan.js';
 import { SK } from './world/cast.js';
 import { facing, nearNode, tidy, headTop } from './world/crowd.js';
 
@@ -98,6 +98,7 @@ export function installEvents(office, shell) {
   const HOLS = [
     ['auto', 'Auto'],
     ['', 'Off'],
+    ['xmas', 'Christmas'],
     ['ny', 'New Year'],
     ['hw', 'Halloween'],
   ];
@@ -821,7 +822,8 @@ export function installEvents(office, shell) {
   function holidayByDate(d) {
     const m = d.getMonth(),
       day = d.getDate();
-    if ((m === 11 && day >= 20) || (m === 0 && day <= 7)) return 'ny';
+    if (m === 11 && day <= 26) return 'xmas';
+    if ((m === 11 && day >= 27) || (m === 0 && day <= 7)) return 'ny';
     if (m === 9 && day >= 25) return 'hw';
     return '';
   }
@@ -829,6 +831,7 @@ export function installEvents(office, shell) {
     HOL = holMode === 'auto' ? holidayByDate(new Date()) : holMode;
   }
   setHoliday();
+  if (HOL === 'xmas') shell.news('The Secret Santa list is on the fridge. No peeking.');
   const HAT = (x, top) => {
     px(x - 6, top - 1, 12, 3, INK);
     px(x - 5, top - 5, 10, 4, INK);
@@ -847,6 +850,142 @@ export function installEvents(office, shell) {
     px(x + 2, y + 2, 2, 2, c);
     px(x + 5, y + 2, 2, 2, c);
     px(x + 2, y + 5, 5, 1, c);
+  };
+  // Christmas. The big tree stands in the corner under the neon sign, where no lane runs.
+  const FIR = [28, 89],
+    // a tier: top y, height, half-width at its top and at its bottom
+    TIERS = [
+      [35, 12, 2, 7],
+      [44, 13, 4, 11],
+      [54, 14, 6, 15],
+      [65, 16, 8, 18],
+    ],
+    BAUBLES = [
+      [-2, 40],
+      [3, 49],
+      [-6, 53],
+      [6, 59],
+      [-10, 63],
+      [0, 66],
+      [10, 71],
+      [-13, 75],
+      [-3, 76],
+      [13, 77],
+    ],
+    TWINKLE = [
+      [-4, 45],
+      [5, 55],
+      [-8, 59],
+      [9, 66],
+      [-12, 70],
+      [3, 72],
+      [15, 79],
+      [-7, 79],
+    ],
+    PRESENTS = [
+      [8, 85, 9, 8, '#e03131', '#ffd23f'],
+      [39, 82, 10, 11, '#3b7dd8', '#fff'],
+      [45, 87, 7, 6, '#3f9b5b', '#e03131'],
+      [17, 88, 7, 5, '#bb9af7', '#fff'],
+    ],
+    BULBS = ['#ff4b4b', '#ffd23f', '#7cff6b', '#39d3ff'],
+    SWAG = 24,
+    // the garland stops at the lift, and its bulbs skip what stands in front of the wall
+    swagCut = (x) => x >= 536 && x < 584,
+    bulbCut = (x) => swagCut(x) || (x > 18 && x < 38) || (x > 50 && x < 126),
+    sag = (x) => 43 + Math.round(3 * Math.sin((((x - 8) % SWAG) / SWAG) * Math.PI));
+  const tier = (t, grow, paint) => {
+    for (let r = 0; r < t[1]; r += 2) {
+      const hw = Math.round(t[2] + ((t[3] - t[2]) * r) / (t[1] - 2)) + grow;
+      paint(FIR[0] - hw, t[0] + r - grow, hw * 2, 2 + grow * 2, r);
+    }
+  };
+  const fir = (T) => {
+    const x = FIR[0];
+    shadow(x, FIR[1] + 1, 15);
+    box(x - 2, 79, 4, 4, '#6e4526');
+    box(x - 5, 82, 10, 7, '#b23a3a');
+    px(x - 5, 82, 10, 1, '#d9534f');
+    TIERS.forEach((t) => tier(t, 1, (a, b, w, h) => px(a, b, w, h, INK)));
+    for (let i = TIERS.length - 1; i >= 0; i--)
+      tier(TIERS[i], 0, (a, b, w, h, r) =>
+        px(a, b, w, h, r === 0 ? '#4fae6b' : r >= TIERS[i][1] - 2 ? '#256b3c' : '#2f7a47')
+      );
+    // two strings of tinsel
+    for (let k = -9; k <= 9; k += 3) px(x + k, 59 + Math.round((k + 9) / 4), 1, 1, '#ffe9a8');
+    for (let k = -14; k <= 14; k += 3) px(x + k, 70 + Math.round((k + 14) / 5), 1, 1, '#ffe9a8');
+    BAUBLES.forEach((o, i) =>
+      px(
+        x + o[0],
+        o[1],
+        2,
+        2,
+        (((T * 2) | 0) + i) % 5 ? ['#e03131', '#39d3ff', '#ffd23f'][i % 3] : '#fff'
+      )
+    );
+    px(x - 2, 27, 4, 9, INK);
+    px(x - 4, 29, 8, 5, INK);
+    px(x - 1, 28, 2, 7, '#ffd23f');
+    px(x - 3, 30, 6, 3, '#ffd23f');
+  };
+  const gift = (x, y, w, h, c, r) => {
+    const m = x + (w >> 1);
+    box(x, y, w, h, c);
+    px(m - 1, y, 2, h, r);
+    px(x, y + 2, w, 1, r);
+    px(m - 4, y - 4, 8, 4, INK);
+    px(m - 3, y - 3, 2, 2, r);
+    px(m + 1, y - 3, 2, 2, r);
+  };
+  const bow = (x, y) => {
+    px(x - 3, y - 2, 7, 5, INK);
+    px(x - 2, y + 2, 2, 3, INK);
+    px(x + 1, y + 2, 2, 3, INK);
+    px(x - 2, y - 1, 2, 3, '#e03131');
+    px(x + 1, y - 1, 2, 3, '#e03131');
+    px(x - 2, y + 2, 1, 2, '#e03131');
+    px(x + 2, y + 2, 1, 2, '#e03131');
+    px(x, y, 1, 1, '#a31f1f');
+  };
+  const wreath = (X) => {
+    const x = X + 13,
+      y = 15,
+      ring = (c, o) => {
+        px(x + 2 - o, y - o, 7 + o * 2, 3 + o * 2, c);
+        px(x + 2 - o, y + 8 - o, 7 + o * 2, 3 + o * 2, c);
+        px(x - o, y + 2 - o, 3 + o * 2, 7 + o * 2, c);
+        px(x + 8 - o, y + 2 - o, 3 + o * 2, 7 + o * 2, c);
+        px(x + 1 - o, y + 1 - o, 2 + o * 2, 2 + o * 2, c);
+        px(x + 8 - o, y + 1 - o, 2 + o * 2, 2 + o * 2, c);
+        px(x + 1 - o, y + 8 - o, 2 + o * 2, 2 + o * 2, c);
+        px(x + 8 - o, y + 8 - o, 2 + o * 2, 2 + o * 2, c);
+      };
+    px(x + 5, 9, 1, 6, '#e03131');
+    ring(INK, 1);
+    ring('#2f7a47', 0);
+    px(x + 2, y, 7, 1, '#4fae6b');
+    px(x, y + 2, 1, 7, '#4fae6b');
+    px(x + 2, y + 2, 1, 1, '#e03131');
+    px(x + 9, y + 4, 1, 1, '#e03131');
+    px(x + 1, y + 7, 1, 1, '#e03131');
+    bow(x + 5, y + 10);
+  };
+  // snow lying in the two panes of a window, clear of the frame between them
+  const drift = (X) =>
+    [X + 3, X + 20].forEach((x, k) => {
+      px(x, 31, 15, 2, '#f4f9ff');
+      px(x + (k ? 2 : 1), 30, 6, 1, '#f4f9ff');
+      px(x + (k ? 10 : 9), 30, 4, 1, '#f4f9ff');
+    });
+  const catHat = () => {
+    const x = Math.round(CAT.x) + (CAT.flip ? -8 : 3),
+      y = Math.round(CAT.y) - (CAT.sit ? 13 : 12);
+    px(x - 2, y - 5, 8, 6, INK);
+    px(x + 3, y - 7, 4, 4, INK);
+    px(x - 1, y - 4, 6, 3, '#e03131');
+    px(x + 3, y - 6, 2, 2, '#e03131');
+    px(x - 1, y - 1, 6, 1, '#fff');
+    px(x + 4, y - 6, 2, 2, '#fff');
   };
   const PUMPKINS = [
     [524, 60],
@@ -1119,7 +1258,7 @@ export function installEvents(office, shell) {
         text(g, s, x + 2, y + 2, INK);
       });
 
-    if (HOL === 'ny') {
+    if (HOL === 'ny' || HOL === 'xmas') {
       put(0, () =>
         WINS.forEach((X, w) => {
           for (let i = 0; i < 7; i++) {
@@ -1135,6 +1274,7 @@ export function installEvents(office, shell) {
         })
       );
       put(78, () => {
+        if (HOL !== 'ny') return;
         const X = 133,
           Y = 40,
           TIER = [
@@ -1174,7 +1314,28 @@ export function installEvents(office, shell) {
           if (p.now !== 'sleep' && !p.gone) HAT(Math.round(p.x), Math.round(headTop(p)));
         });
         crowd.guests.forEach((v) => !v.gone && HAT(Math.round(v.x), Math.round(headTop(v))));
+        if (HOL === 'xmas') catHat();
       });
+    }
+    if (HOL === 'xmas') {
+      put(1, () =>
+        WINS.forEach((X) => {
+          drift(X);
+          wreath(X);
+        })
+      );
+      // a pine garland along the foot of the wall, a bow on every other pin
+      put(47, () => {
+        for (let x = 8; x < 632; x += 2) if (!swagCut(x)) px(x, sag(x) - 1, 2, 5, INK);
+        for (let x = 8; x < 632; x += 2)
+          if (!swagCut(x)) {
+            px(x, sag(x), 2, 3, '#2f7a47');
+            px(x, sag(x), 2, 1, '#4fae6b');
+          }
+        for (let x = 8; x <= 632; x += SWAG * 2) if (!swagCut(x) || x === 536) bow(x, 43);
+      });
+      put(FIR[1], () => fir(T));
+      put(FIR[1] + 5, () => PRESENTS.forEach((o) => gift(...o)));
     }
     if (HOL === 'hw') {
       PUMPKINS.forEach((o) => put(o[1] + 7, () => pumpkin(o[0], o[1], false)));
@@ -1247,6 +1408,12 @@ export function installEvents(office, shell) {
       lg.globalCompositeOperation = 'lighter';
       pool(lg, 144, 58, '#ffe9b8', 40, 0.55 * night);
     }
+    if (HOL === 'xmas' && night > 0.2) {
+      lg.globalCompositeOperation = 'lighter';
+      pool(lg, FIR[0], 59, '#ffe9b8', 48, 0.6 * night);
+      for (let x = 112, i = 0; x < 636; x += 96, i++)
+        if (!swagCut(x)) pool(lg, x, 48, BULBS[i % 4], 22, 0.3 * night);
+    }
     lg.globalCompositeOperation = 'source-over';
   });
 
@@ -1280,6 +1447,20 @@ export function installEvents(office, shell) {
             ? '#fff'
             : ['#ff4b4b', '#ffd23f', '#7cff6b', '#39d3ff'][i % 4]
         );
+    if (HOL === 'xmas') {
+      const blink = (i) => ((((T * 2.5) | 0) + i) % 4 === 0 ? '#fff' : BULBS[i % 4]);
+      // a bulb in the dip of every swag
+      for (let x = 8 + SWAG / 2, i = 0; x < 632; x += SWAG, i++)
+        if (!bulbCut(x)) px(x - 1, 48, 2, 2, blink(i));
+      // a string of lights over the four rooms, broken at the doors people walk through
+      for (let x = 8, i = 0; x < 634; x += 8, i++)
+        if (!ROOMS.some((r) => Math.abs(x - r.door) < DW / 2 + 3 || Math.abs(x - r.x1) < 3))
+          px(x, 207 + (i % 2), 2, 2, blink(i + 1));
+      TWINKLE.forEach((o, i) => {
+        if ((((T * 3) | 0) + i * 3) % 7 < 4) px(FIR[0] + o[0], o[1], 1, 1, BULBS[i % 4]);
+      });
+      if (((T * 2) | 0) % 3 === 0) px(FIR[0] - 1, 31, 2, 1, '#fff');
+    }
     if (HOL === 'hw') {
       PUMPKINS.forEach((o) => {
         if (Math.sin(T * 6 + o[0]) > -0.6) {
