@@ -25,16 +25,15 @@ const JOKES = [
   [604, 211, 30, 16, 'Menu. Today: coffee, with a side of coffee.'],
   [150, 6, 54, 30, 'Whiteboard. Wiped at midnight, like all good plans.'],
 ];
-const BADGE = {
+// The secrets of the quest log: nothing in the office points at them. Three more used to live
+// here (a record, TV mode, your own agent at a desk); they are quests now, see quests.js.
+export const BADGE = {
   'first-game': ['Insert coin', 'Finished a game in the cabinet'],
-  record: ['High score', 'Set a new record'],
   cat: ['Cat person', 'Petted the cat five times in a day'],
-  owl: ['Night owl', 'Visited the office after midnight'],
+  owl: ['Night owl', 'Saw the office at night'],
   ten: ['Shipping day', 'Ten tasks finished in one day'],
   full: ['Full house', 'Twelve agents working at once'],
-  disco: ['Secret disco', 'Found the key combo'],
-  tv: ['Couch mode', 'Switched on TV mode'],
-  plug: ['Plugged in', 'Your own agent sat down at a desk'],
+  disco: ['Secret disco', 'Typed disco, or flicked the lamp in the hall three times'],
 };
 const esc = (s) =>
   String(s).replace(
@@ -46,9 +45,7 @@ export function installUi(office, shell, stats, features) {
   const { P, CAT, cam } = office;
   const app = document.querySelector('#app');
   const award = (id) => {
-    if (!stats.award(id)) return;
-    shell.toast('Achievement: ' + BADGE[id][0]);
-    shell.news('Achievement unlocked: ' + BADGE[id][0] + '. ' + BADGE[id][1] + '.');
+    if (stats.award(id)) office.emit('badge', id);
   };
 
   // boot: the rooms light up one by one
@@ -261,6 +258,7 @@ export function installUi(office, shell, stats, features) {
       plural(d.pets, 'time') +
       '</b>.</li></ul><p class="small">Printed fresh every midnight. Kept in this browser only.</p></div>';
     paper.hidden = false;
+    office.emit('did', 'paper');
     paper.querySelector('#paperX').onclick = () => (paper.hidden = true);
   }
   paper.addEventListener('pointerdown', (e) => {
@@ -274,17 +272,23 @@ export function installUi(office, shell, stats, features) {
   chip.onkeydown = (e) => (e.key === 'Enter' || e.key === ' ') && openPaper();
 
   // achievements and the secret combo
-  office.on('game', (m, n, rec) => {
-    award('first-game');
-    if (rec) award('record');
-  });
+  office.on('game', () => award('first-game'));
   office.on('pick', (a) => {
     if (a === CAT && stats.pet() >= 5) award('cat');
   });
-  office.on('tv', (on) => on && award('tv'));
-  office.on('event', (type, p) => {
+  office.on('event', (type) => {
     if (type === 'cheer' && stats.day().done >= 10) award('ten');
-    if (type === 'join' && p.agent.source === 'reported') award('plug');
+  });
+  // the same secret for a screen without keys: three taps on the floor lamp between the desks,
+  // which the bar never covers
+  let knocks = [];
+  office.on('pick', (a, at) => {
+    if (a || !at || at[0] < 219 || at[0] > 235 || at[1] < 110 || at[1] > 150) return;
+    const now = performance.now();
+    knocks = knocks.filter((t) => now - t < 2500).concat(now);
+    if (knocks.length < 3 || !features.events || features.events.run('party') === false) return;
+    knocks = [];
+    award('disco');
   });
   let typed = '';
   document.addEventListener('keydown', (e) => {
@@ -304,7 +308,7 @@ export function installUi(office, shell, stats, features) {
     if (T - slow < 0.33) return;
     slow = T;
     favicon(T);
-    if (new Date().getHours() < 5) award('owl');
+    if (office.phase() === 'night') award('owl');
     if (P.filter((p) => p.st === 'w').length >= 12) award('full');
   });
   return { openPaper, award };

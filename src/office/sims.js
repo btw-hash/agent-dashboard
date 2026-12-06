@@ -185,6 +185,7 @@ export function installSims(office, shell) {
       }
     });
     if (!sent) say('No free spot there. Tap closer to a ring.');
+    else office.emit('did', 'boss');
   }
 
   office.on(
@@ -413,6 +414,9 @@ export function installSims(office, shell) {
     });
   });
   office.onFrame.push(() => on && refresh());
+
+  // an alarm outranks any order
+  office.on('alarm', () => [...ORD.keys()].forEach(release));
 
   return { isOn: () => on, set: setOn };
 }

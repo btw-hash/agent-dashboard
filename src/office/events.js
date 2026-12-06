@@ -162,7 +162,7 @@ export function installEvents(office, shell) {
       h = e.target.closest('.hol');
     if (b && !b.disabled) {
       if (innerWidth <= 760) setList(false);
-      run(b.dataset.e);
+      if (run(b.dataset.e) !== false) office.emit('did', 'scene', b.dataset.e);
     } else if (h) {
       holMode = h.dataset.h;
       setHoliday();
@@ -621,8 +621,13 @@ export function installEvents(office, shell) {
   }
 
   // fire drill: gather under a window, the warden counts and breaks it, everyone climbs out, the lift brings them back
+  // an alarm is for everybody: unlike the other events it also takes whoever is walking to a
+  // desk or asleep. Only those another errand still holds are left for a moment (see the tick)
+  const drillable = (p) =>
+    P.includes(p) && !p.home && !p.errand && !p.leaving && !p.gone && !p.hold;
   function drill() {
-    const all = P.filter(usable);
+    office.emit('alarm');
+    const all = P.filter(drillable);
     if (!all.length) return none();
     if (
       !begin(
@@ -651,19 +656,22 @@ export function installEvents(office, shell) {
     office.names = 'pips';
     const join = (p, x, y, o) => {
       p.hold = true;
-      if (crowd.send(p, x, y, o)) DRILL.members.push(p);
+      if (crowd.send(p, x, y, Object.assign({ wake: true }, o))) DRILL.members.push(p);
       else p.hold = false;
     };
-    join(warden, 290, 78, { dir: 3, speed: 72 });
-    rest.forEach((p, i) =>
+    // a place in the rows under the window, by the order of joining
+    const row = (p) => {
+      const i = DRILL.members.length;
       join(p, 204 + (i % 8) * 11, 62 + (((i / 8) | 0) % 3) * 9, {
         dir: 1,
         speed: 72,
         then() {
           DRILL.in++;
         },
-      })
-    );
+      });
+    };
+    join(warden, 290, 78, { dir: 3, speed: 72 });
+    rest.forEach(row);
     DRILL.n = DRILL.members.filter((p) => p !== warden).length;
     cur.cleanup = () => {
       DRILL.members.forEach(release);
@@ -671,8 +679,24 @@ export function installEvents(office, shell) {
       DRILL = null;
     };
     cur.tick = (T) => {
-      const D = DRILL,
-        alive = D.members.filter((p) => P.includes(p) && !p.leaving);
+      const D = DRILL;
+      // whoever was busy when the alarm went, or has just come up in the lift, joins as soon as
+      // they are free; once the window is open they go straight for it
+      if (D.phase !== 'empty' && D.phase !== 'return')
+        P.filter((p) => drillable(p) && !D.members.includes(p)).forEach((p) => {
+          if (D.phase !== 'leave') {
+            row(p);
+            D.n = D.members.filter((q) => q !== D.warden).length;
+            return;
+          }
+          join(p, 238, 52, {
+            speed: 90,
+            then(q) {
+              q.gone = true;
+            },
+          });
+        });
+      const alive = D.members.filter((p) => P.includes(p) && !p.leaving);
       if (D.phase === 'gather' && (D.in >= D.n || T - D.t0 > 15)) {
         D.phase = 'count';
         later(1.2, smash);

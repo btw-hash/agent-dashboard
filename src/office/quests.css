@@ -1,0 +1,279 @@
+/* Quests: the sign at the door, the cat's line, the log. Colours and type are the office's own. */
+#questBtn i {
+  font-style: normal;
+  color: var(--warn);
+}
+.qpulse {
+  animation: qpulse 0.9s steps(2) infinite;
+}
+@keyframes qpulse {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--warn),
+      0 0 18px var(--warn);
+  }
+}
+
+/* the sign: a choice, never a wall. A tap past it means "just looking" */
+.qdoor {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 6, 13, 0.55);
+}
+.qsign {
+  width: min(540px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-color: var(--border-hi);
+}
+.qsign em,
+.qtrack em {
+  align-self: flex-start;
+  font: 400 7px/1 var(--pixel);
+  font-style: normal;
+  color: #07081a;
+  background: var(--warn);
+  padding: 4px 5px 3px;
+}
+.qsign h2 {
+  margin: 0;
+  font: 400 13px/1.5 var(--pixel);
+  color: var(--text-hi);
+}
+.qsign p {
+  margin: 0;
+}
+.qsign .qfrom {
+  color: var(--warn);
+}
+.qlegend {
+  display: flex;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  color: var(--text-hi);
+}
+.qlegend span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.qways {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qways .btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px 10px;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.qways b {
+  font: 400 9px/1.3 var(--pixel);
+}
+.qways span {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* the cat's line sits where the office's own panels do not open */
+.qtrack {
+  position: absolute;
+  left: var(--l);
+  bottom: calc(var(--b) + 40px);
+  width: min(360px, calc(100% - 20px));
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-color: var(--warn);
+}
+.qtop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qtop h2 {
+  margin: 0 auto 0 0;
+  font: 400 9px/1.4 var(--pixel);
+  color: var(--warn);
+}
+.qpips {
+  display: flex;
+  gap: 3px;
+}
+.qpips i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border-hi);
+  background: #05060d;
+}
+.qpips i.on {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+.qsay {
+  margin: 0;
+  color: var(--text-hi);
+  font-size: 12.5px;
+}
+.qsay b {
+  display: block;
+  font: 400 7px/1.9 var(--pixel);
+  color: var(--text-dim);
+}
+.qact {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.qact:empty {
+  display: none;
+}
+.qact .btn {
+  cursor: pointer;
+}
+.qact input,
+.qinvite input {
+  flex: 1 1 110px;
+  min-width: 0;
+  background: #05060d;
+  border: 1px solid var(--border-hi);
+  color: var(--text-hi);
+  font: 13px var(--font);
+  padding: 7px 9px;
+}
+
+.qveil {
+  z-index: 25;
+}
+.qlog {
+  width: min(740px, 100%);
+  gap: 11px;
+}
+.qlog h3 {
+  margin: 4px 0 0;
+  font: 400 8px/1.4 var(--pixel);
+  color: var(--warn);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qlog ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.qlog li {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 7px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 50px;
+}
+.qlog li[data-q] {
+  cursor: pointer;
+}
+.qlog li[data-q]:hover,
+.qlog li[data-q]:focus-visible {
+  border-color: var(--border-hi);
+}
+.qlog li b {
+  font-weight: 400;
+  color: var(--text-hi);
+  font-size: 12px;
+}
+.qlog li small {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+.qlog li.now {
+  border-color: var(--warn);
+}
+.qlog li.hid b {
+  color: var(--text-dim);
+}
+.qlog li.ok {
+  border-color: var(--ok);
+}
+/* room for the stamp, so it never sits on the hint */
+.qlog li.ok small {
+  padding-right: 42px;
+}
+.qlog li.ok::after {
+  content: 'DONE';
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  font: 400 7px/1 var(--pixel);
+  color: #07081a;
+  background: var(--ok);
+  padding: 3px 4px 2px;
+  transform: rotate(-6deg);
+}
+.qinvite {
+  display: flex;
+  gap: 6px;
+}
+.qprize {
+  border: 1px dashed var(--warn);
+  padding: 10px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--text-hi);
+}
+.qprize.open {
+  border-style: solid;
+  background: rgba(224, 175, 104, 0.12);
+}
+.qprize span {
+  display: block;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+.qfoot .btn {
+  cursor: pointer;
+  color: var(--text-dim);
+}
+
+@media (max-width: 760px) {
+  /* the office's own panels are bottom sheets on a phone, so the cat's line goes under the bar */
+  .qtrack {
+    top: var(--top);
+    bottom: auto;
+  }
+  .qlog ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qsign {
+    padding: 14px;
+  }
+  .qsign h2 {
+    font-size: 10px;
+  }
+  .qways b {
+    font-size: 8px;
+  }
+}

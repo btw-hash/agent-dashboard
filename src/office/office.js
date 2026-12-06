@@ -459,7 +459,7 @@ export function createOffice({ stage, cv, tagsEl }) {
         });
     });
     if (!CAT.hold) {
-      const cm = step(CAT, dt, 17);
+      const cm = step(CAT, dt, CAT.pace || 17);
       CAT.sit = !cm;
     }
     put(CAT.y, () => {

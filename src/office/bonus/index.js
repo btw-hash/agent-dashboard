@@ -1,11 +1,26 @@
 import './bonus.css';
-import { DOORS } from '../world/plan.js';
+import { DOORS, LIFT } from '../world/plan.js';
 import { furnish } from '../world/furnish.js';
 import { createTerminal } from './terminal.js';
 import { createNight } from './night.js';
 import { createMini } from './mini3d.js';
+import { createRoof } from './roof.js';
 
-const CAPS = { terminal: 'TERMINAL', night: 'WINDOWS AT NIGHT', mini: '3D MINIATURE' };
+const CAPS = {
+  terminal: 'TERMINAL',
+  night: 'WINDOWS AT NIGHT',
+  mini: '3D MINIATURE',
+  roof: 'THE ROOF',
+};
+// the lift takes this door only once every quest is done (see quests.js)
+const ROOF = {
+  kind: 'door',
+  id: 'roof',
+  name: 'Lift, floor R',
+  x: LIFT[0],
+  y: 30,
+  r: [LIFT[0] - 19, 6, 38, 42],
+};
 const IDLE_MS = 5 * 60 * 1000;
 const PRINT_MS = 1500;
 
@@ -32,6 +47,7 @@ export function installBonus(office, shell) {
   root.innerHTML =
     '<div class="bx-view bx-vterm" data-v="terminal" hidden></div>' +
     '<div class="bx-view bx-vnight" data-v="night" hidden></div>' +
+    '<div class="bx-view bx-vnight" data-v="roof" hidden></div>' +
     '<div class="bx-view bx-vmini" data-v="mini" hidden><div class="bx-host"></div>' +
     '<div class="bx-print"><b class="bx-msg">PRINTING THE OFFICE</b><div class="bx-bar"><i></i></div></div></div>' +
     '<div class="bx-top"><button class="btn bx-exit" type="button" aria-label="Exit view">EXIT</button>' +
@@ -44,6 +60,7 @@ export function installBonus(office, shell) {
     views = {
       terminal: $('[data-v=terminal]'),
       night: $('[data-v=night]'),
+      roof: $('[data-v=roof]'),
       mini: $('[data-v=mini]'),
     },
     print = $('.bx-print'),
@@ -52,6 +69,7 @@ export function installBonus(office, shell) {
 
   const term = createTerminal(office, views.terminal, items),
     night = createNight(office, views.night),
+    roof = createRoof(office, views.roof),
     mini = createMini(office, $('.bx-host'), { items, walls });
 
   let view = null,
@@ -65,6 +83,7 @@ export function installBonus(office, shell) {
   function tick(T) {
     if (view === 'terminal') term.frame(T);
     else if (view === 'night') night.frame(T);
+    else if (view === 'roof') roof.frame(T);
     else if (view === 'mini' && miniLive) mini.frame(T);
   }
   const hooked = () => office.onFrame.includes(tick);
@@ -134,6 +153,7 @@ export function installBonus(office, shell) {
     el.style.setProperty('--oy', s[1] + 'px');
     view = id;
     byIdle = !!idle;
+    if (!idle) office.emit('did', 'view', id);
     el.hidden = false;
     root.hidden = false;
     $('.bx-cap').textContent = CAPS[id] + (idle ? ' · SCREENSAVER' : '');
@@ -175,6 +195,19 @@ export function installBonus(office, shell) {
     true
   );
   office.on('tv', (on) => on && close());
+  // the prize: gold is true with every secret found, null takes the floor away again
+  office.on('prize', (gold) => {
+    const i = DOORS.indexOf(ROOF);
+    if (gold === null) {
+      if (i >= 0) DOORS.splice(i, 1);
+      if (view === 'roof') close();
+      return;
+    }
+    if (i < 0) DOORS.push(ROOF);
+    roof.gold(gold);
+  });
+  office.on('roof', () => DOORS.includes(ROOF) && go('roof'));
+  const playing = () => !!document.querySelector('.cabveil:not([hidden])');
 
   const typing = (t) => /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
   window.addEventListener(
@@ -182,7 +215,7 @@ export function installBonus(office, shell) {
     (e) => {
       lastAct = performance.now();
       if (view && byIdle) return close();
-      if (e.key === 'Escape' && (view || pending)) {
+      if (e.key === 'Escape' && (view || pending) && !playing()) {
         e.stopPropagation();
         e.preventDefault();
         close();
@@ -233,6 +266,7 @@ export function installBonus(office, shell) {
       glPeople: mini.people(),
       miniLive,
       nightPeople: night.tenants().filter((p) => p !== office.CAT).length,
+      roofHot: roof.hot(),
     }),
     probe: (p) => mini.probe(p),
   });

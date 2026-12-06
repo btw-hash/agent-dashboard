@@ -130,6 +130,7 @@ export function createShell(office, net) {
     $('#cx').onclick = () => pick(null);
     $('#fl').onclick = (e) => {
       follow = follow ? null : p;
+      if (follow) office.emit('did', 'follow');
       e.currentTarget.setAttribute('aria-pressed', !!follow);
       touch();
     };
@@ -229,6 +230,7 @@ export function createShell(office, net) {
     $('#tvclock').textContent = office.clock();
   }
   $('#clock').onclick = () => {
+    office.emit('did', 'clock');
     timeI = (timeI + 1) % TIMES.length;
     if (TIMES[timeI] === null) office.setAuto();
     else office.setHour(TIMES[timeI]);
@@ -335,6 +337,7 @@ export function createShell(office, net) {
 
   $('#connectBtn').onclick = () => {
     $('#veil').hidden = false;
+    office.emit('did', 'door');
   };
   $('#shX').onclick = () => {
     $('#veil').hidden = true;
@@ -385,6 +388,7 @@ export function createShell(office, net) {
             ? name + ' ' + SIGNAL[state][0] + '.'
             : name + ' is walking in from the lift. Close this sheet to watch.';
         $('#tryWhy').textContent = ok ? SIGNAL[state][1] : '';
+        if (ok) office.emit('did', 'signal', state, name);
       })
   );
   let rolePicked = false;
@@ -510,5 +514,12 @@ export function createShell(office, net) {
   clock();
   news();
   setInterval(news, 5200);
-  return { toast, pick, setTv, news: (msg) => feedHot.push(msg), isTv: () => tv };
+  return {
+    toast,
+    pick,
+    setTv,
+    news: (msg) => feedHot.push(msg),
+    isTv: () => tv,
+    connect: () => $('#connectBtn').click(),
+  };
 }

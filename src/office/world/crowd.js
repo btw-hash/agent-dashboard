@@ -534,9 +534,9 @@ export function createCrowd({ emit, burst, now = () => Date.now() }) {
         P.forEach(apply);
       }
     },
-    // o: { pose, dir, speed, then }: what to do on arrival
+    // o: { pose, dir, speed, then }: what to do on arrival; wake: true gets a sleeper up too
     send(p, x, y, o) {
-      if (p.now === 'sleep' || p.home || p.leaving) return false;
+      if ((p.now === 'sleep' && !(o && o.wake)) || p.home || p.leaving) return false;
       if (p.joinSeat) standUp(p);
       const out = p.seat ? [[p.x, p.seat === 'F' ? 84 : 188]] : [],
         from = out.length ? out[0] : [p.x, p.y],
