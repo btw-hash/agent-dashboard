@@ -23,23 +23,46 @@
           <b>AGENT OFFICE</b>
           <em id="modeTag" hidden>DEMO</em>
           <div class="count" id="count"></div>
-          <a class="by" href="https://btwstudio.dev" target="_blank" rel="noopener"
-            >by BTW Studio</a
-          >
+          <p class="what">
+            Every person here is an AI agent at work.
+            <a class="by" href="https://btwstudio.dev" target="_blank" rel="noopener"
+              >by BTW Studio</a
+            >
+          </p>
         </div>
         <button class="btn go" id="connectBtn">CONNECT YOUR AGENTS</button>
         <div class="tools" id="tools">
-          <button class="btn" id="clock" title="Time of day"></button>
-          <button class="btn" id="zout" aria-label="Zoom out">&minus;</button>
-          <button class="btn" id="zin" aria-label="Zoom in">+</button>
-          <button class="btn" id="teamBtn" aria-pressed="false">Team</button>
-          <button class="btn" id="tvBtn">TV mode</button>
+          <button
+            class="btn"
+            id="clock"
+            data-hint="Time of day. Press to try morning, sunset and night."
+          ></button>
+          <button class="btn" id="zout" aria-label="Zoom out" data-hint="Step back.">
+            &minus;
+          </button>
+          <button class="btn" id="zin" aria-label="Zoom in" data-hint="Come closer.">+</button>
+          <button
+            class="btn"
+            id="teamBtn"
+            aria-pressed="false"
+            data-hint="Everyone in the office and what each one is doing."
+          >
+            Who's here
+          </button>
+          <button
+            class="btn"
+            id="tvBtn"
+            data-hint="The buttons leave and the camera walks around by itself."
+          >
+            Just watch
+          </button>
         </div>
+        <div class="hint" id="hint" hidden></div>
       </header>
 
       <aside class="roster panel ui" id="roster" aria-label="Team">
         <h2>
-          <span>TEAM</span><span id="teamN"></span
+          <span>WHO'S HERE</span><span id="teamN"></span
           ><button class="pclose" aria-label="Close">&times;</button>
         </h2>
         <ul id="list"></ul>
@@ -51,6 +74,7 @@
       </div>
       <div class="ticker panel ui"><em>NEWS</em><span id="news"></span></div>
       <div class="toasts ui" id="toasts"></div>
+      <div class="draghint ui" id="draghint" hidden>DRAG TO LOOK AROUND</div>
 
       <div class="tvcap" id="tvcap" hidden><b id="tvA"></b><span id="tvB"></span></div>
       <div class="tvclock" id="tvclock" hidden></div>
@@ -62,10 +86,36 @@
             <h2 id="shT">CONNECT YOUR AGENTS</h2>
             <button class="btn" id="shX">Close</button>
           </div>
-          <div class="way first">
-            <h3>1 &middot; Claude Code on this machine</h3>
+          <div class="roles" role="tablist" aria-label="Who are you">
+            <button class="btn whotab" role="tab" data-role="none" aria-selected="true">
+              No agents yet
+            </button>
+            <button class="btn whotab" role="tab" data-role="cc" aria-selected="false">
+              I use Claude Code
+            </button>
+            <button class="btn whotab" role="tab" data-role="bot" aria-selected="false">
+              I have my own bot
+            </button>
+          </div>
+          <div class="way" data-way="none">
+            <h3>Hire one right here</h3>
+            <p id="tryLede">Name an agent: it walks out of the lift and takes a desk.</p>
+            <div class="try">
+              <input id="tryName" value="my-bot" maxlength="14" aria-label="Agent name" />
+              <button class="btn go st" data-s="working">Give a task</button>
+              <button class="btn st" data-s="thinking">Let it think</button>
+              <button class="btn st" data-s="done">Task done!</button>
+              <button class="btn st" data-s="error">Break it</button>
+              <button class="btn st" data-s="idle">Coffee break</button>
+            </div>
+            <p id="tryMsg"></p>
+            <p id="tryWhy"></p>
+          </div>
+          <div class="way" data-way="cc" hidden>
+            <h3>Claude Code on your machine</h3>
             <p>
-              Reads your local session logs. Nothing about the work leaves your computer: no project
+              Run the office next to Claude Code and every session sits down at a desk. It reads
+              your local session logs. Nothing about the work leaves your computer: no project
               names, no file paths, no message text.
             </p>
             <div class="code">
@@ -77,9 +127,12 @@ npm install && npm run build && npm start</pre
               <button class="btn cp" data-c="c1">Copy</button>
             </div>
           </div>
-          <div class="way">
-            <h3>2 &middot; Any bot or script</h3>
-            <p>One request per state change. States: working, thinking, idle, done, error.</p>
+          <div class="way" data-way="bot" hidden>
+            <h3>Any bot or script</h3>
+            <p>
+              Run the office the same way, then send it one request per state change. States:
+              working, thinking, idle, done, error.
+            </p>
             <div class="code">
               <pre id="c2">
 curl -X POST http://localhost:3737/api/event \
@@ -88,19 +141,6 @@ curl -X POST http://localhost:3737/api/event \
               >
               <button class="btn cp" data-c="c2">Copy</button>
             </div>
-          </div>
-          <div class="way">
-            <h3>3 &middot; Try it here</h3>
-            <p id="tryLede">Send an event and watch who walks out of the lift.</p>
-            <div class="try">
-              <input id="tryName" value="my-bot" maxlength="14" aria-label="Agent name" />
-              <button class="btn go st" data-s="working">working</button>
-              <button class="btn st" data-s="thinking">thinking</button>
-              <button class="btn st" data-s="done">done</button>
-              <button class="btn st" data-s="error">error</button>
-              <button class="btn st" data-s="idle">idle</button>
-            </div>
-            <p id="tryMsg"></p>
           </div>
           <p class="made">
             Made by BTW Studio &middot;

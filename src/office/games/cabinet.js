@@ -345,7 +345,8 @@ export function installGames(office) {
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.id = 'gamesBtn';
-  btn.textContent = 'Games';
+  btn.innerHTML = 'Play <i>18</i>';
+  btn.dataset.hint = '18 small games on the machines downstairs.';
   btn.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(btn, document.querySelector('#tvBtn'));
   function drawList() {

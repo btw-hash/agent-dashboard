@@ -51,13 +51,17 @@ Other endpoints: `GET /api/state`, `GET /api/health`, `DELETE /api/event/<id>`.
 
 ## What is in the office
 
-- **Stage shell.** The office fills the screen; panels float over the edges. Team list,
-  agent card with Follow, minimap, news line.
-- **TV mode.** Panels leave and a director camera glides between people and rooms.
+- **Stage shell.** The office fills the screen; panels float over the edges. Team list
+  (Who's here), agent card with Follow, minimap, news line. Every button of the bar says
+  what it does when the pointer is on it, and a card says first that the person is an AI
+  agent and what it is doing.
+- **TV mode** (Just watch). Panels leave and a director camera glides between people and
+  rooms.
 - **18 mini-games** in one arcade cabinet, opened from the objects they belong to or from
   the Games list. Touch, keyboard and an on-screen d-pad; one score table.
-- **Sims mode.** Send people on a break wherever you like; busy ones refuse.
-- **Guests and events.** Pizza, mail, cleaners, a party, a fire drill, a blackout, holidays.
+- **Sims mode** (Boss mode). Send people on a break wherever you like; busy ones refuse.
+- **Guests and events** (Make a scene). Pizza, mail, cleaners, a party, a fire drill, a
+  blackout, holidays.
   They hang on real signals (three tool errors in a minute start a drill) and can be fired
   by hand.
 - **Three bonus views**, entered through objects: a terminal (server rack or the backtick

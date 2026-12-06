@@ -1,6 +1,7 @@
 import { LW, LH } from './pixel.js';
 
-const SLACK = 0.012;
+const SLACK = 0.012,
+  OVERVIEW = 2600;
 
 // Zoom 0 shows the whole floor (at a whole-number scale when it fits); each step above adds one
 // whole pixel of scale. SB is the scale the camera is heading for: on a glide the scale and the
@@ -18,7 +19,8 @@ export function createCamera(stage, cv, { onSmall } = {}) {
     ZM = 0,
     SB = 1,
     RATE = 3.2,
-    HOLD = false;
+    HOLD = false,
+    intro = 0;
 
   function aim(glide) {
     const fit = Math.min(vw / LW, vh / LH),
@@ -42,6 +44,8 @@ export function createCamera(stage, cv, { onSmall } = {}) {
       TY = CY;
     }
     cv.style.cursor = LW * S > vw || LH * S > vh ? 'grab' : '';
+    // below 1x the name tags would be wider than the people under them
+    stage.classList.toggle('far', S < 1);
   }
 
   const cam = {
@@ -128,8 +132,20 @@ export function createCamera(stage, cv, { onSmall } = {}) {
       // a screen too small for the whole floor at 2x opens on the desks instead: drag to look around
       if (!cam.touched) {
         const small = Math.min(vw / LW, vh / LH) + SLACK < 2;
-        if (small) cam.to(300, 128, vw < LW ? 2 : 1);
-        else cam.to(320, 180, 0);
+        const z = vw < LW ? 2 : 1;
+        if (!small) cam.to(320, 180, 0);
+        else if (intro === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          // the first look is the whole floor, so a visitor knows there is more than the desks
+          intro = performance.now() + OVERVIEW;
+          cam.to(320, 180, 0);
+          setTimeout(() => {
+            if (!cam.touched) cam.to(300, 128, vw < LW ? 2 : 1, true, 1.5);
+          }, OVERVIEW);
+        } else if (performance.now() < intro) cam.to(320, 180, 0);
+        else {
+          intro = 1;
+          cam.to(300, 128, z);
+        }
         if (onSmall) onSmall(small);
       }
     },

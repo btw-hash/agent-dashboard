@@ -17,6 +17,23 @@ const FEED = [
   'Fresh coffee in the cafe.',
 ];
 const TIMES = [null, 10, 19.6, 23];
+const KIND = {
+  w: 'AI agent · working right now',
+  t: 'AI agent · thinking over the next step',
+  i: 'AI agent · on a break',
+  cat: 'Office cat · not an agent',
+};
+// what each button of "Try it here" tells the office, and what a real agent does instead
+const SIGNAL = {
+  working: [
+    'is on a task',
+    'A real agent reports “working” by itself the moment it starts a task.',
+  ],
+  thinking: ['is thinking', 'While a real agent plans its next step it reports “thinking”.'],
+  done: ['finished the task', 'A finished task is “done”: confetti and a line in the news.'],
+  error: ['hit an error', 'A failed command is “error”. Three in a minute start a fire drill.'],
+  idle: ['is on a break', 'An agent with nothing to do is “idle”: it gets up and wanders off.'],
+};
 
 export function createShell(office, net) {
   const { P, CAT, ROOMS, cam } = office;
@@ -97,7 +114,7 @@ export function createShell(office, net) {
     }
     const p = chosen;
     c.innerHTML =
-      '<div><h3>' +
+      '<div class="kind" id="cardKind"></div><div><h3>' +
       esc(p.name) +
       '</h3><div class="role">' +
       esc(p.role) +
@@ -126,7 +143,14 @@ export function createShell(office, net) {
   function cardLive() {
     if (!chosen) return;
     if (chosen !== CAT && !P.includes(chosen)) return pick(null);
-    const e = Math.round(chosen.energy);
+    const e = Math.round(chosen.energy),
+      kind = $('#cardKind'),
+      k = chosen === CAT ? 'cat' : KIND[chosen.st] ? chosen.st : 'i';
+    // the first thing a card says is what this person is and what the colour over the head means
+    if (kind.dataset.k !== k) {
+      kind.dataset.k = k;
+      kind.textContent = KIND[k];
+    }
     $('#cardNow').textContent = nowText(chosen);
     $('#cardBar').style.width = e + '%';
     $('#cardPct').textContent = e + '%';
@@ -189,8 +213,10 @@ export function createShell(office, net) {
     if (what === 'sim') {
       $('#modeTag').hidden = false;
       $('#tryLede').textContent =
-        'This demo runs on simulated agents. Send it an event and watch who walks out of the lift.';
+        'The agents in this demo are made up. Name one of your own: it walks out of the lift and takes a desk.';
     }
+    // a visitor of the demo has no agents yet; someone running the server has Claude Code
+    if (!rolePicked) setRole(what === 'sim' ? 'none' : 'cc');
     if (what === 'down') toast('Lost the connection to the office server', true);
     if (what === 'up') drawTeam(true);
   });
@@ -356,10 +382,73 @@ export function createShell(office, net) {
         msg.textContent = !ok
           ? 'The office server refused the event.'
           : known
-            ? name + ' is now ' + state + '.'
+            ? name + ' ' + SIGNAL[state][0] + '.'
             : name + ' is walking in from the lift. Close this sheet to watch.';
+        $('#tryWhy').textContent = ok ? SIGNAL[state][1] : '';
       })
   );
+  let rolePicked = false;
+  function setRole(r) {
+    $$('.whotab').forEach((b) => b.setAttribute('aria-selected', b.dataset.role === r));
+    $$('.way').forEach((w) => (w.hidden = w.dataset.way !== r));
+  }
+  $$('.whotab').forEach(
+    (b) =>
+      (b.onclick = () => {
+        rolePicked = true;
+        setRole(b.dataset.role);
+      })
+  );
+
+  // what a button in the bar does, said in one line under the bar while the pointer is on it
+  const hint = $('#hint');
+  const hintOf = (e) => {
+    const b = e.target.closest && e.target.closest('[data-hint]');
+    return b && $('#tools').contains(b) ? b.dataset.hint : '';
+  };
+  const showHint = (t) => {
+    hint.textContent = t;
+    hint.hidden = !t;
+  };
+  $('#tools').addEventListener(
+    'pointerover',
+    (e) => e.pointerType === 'mouse' && showHint(hintOf(e))
+  );
+  $('#tools').addEventListener('pointerleave', () => showHint(''));
+  $('#tools').addEventListener(
+    'focusin',
+    (e) => e.target.matches(':focus-visible') && showHint(hintOf(e))
+  );
+  $('#tools').addEventListener('focusout', () => showHint(''));
+  $('#tools').addEventListener('click', () => showHint(''));
+
+  // a screen that shows only a part of the floor says once that the rest is a drag away
+  const drag = $('#draghint');
+  let dragSeen = false;
+  try {
+    dragSeen = !!localStorage.getItem('agent_office_dragged');
+  } catch {
+    dragSeen = false;
+  }
+  const dragDone = () => {
+    if (drag.hidden) return;
+    drag.hidden = true;
+    dragSeen = true;
+    try {
+      localStorage.setItem('agent_office_dragged', '1');
+    } catch {
+      // private mode: the hint simply shows again next time
+    }
+  };
+  office.on('small', (small) => {
+    if (!small) drag.hidden = true;
+    else if (!dragSeen && !tv && drag.hidden) {
+      drag.hidden = false;
+      // it does not nag: gone after a while, and back on the next visit until a drag happens
+      setTimeout(() => (drag.hidden = true), 14000);
+    }
+  });
+  office.on('drag', dragDone);
 
   const teamOpened = panel(office, 'team', $('#roster'), () => setTeam(false));
   function setTeam(on) {
