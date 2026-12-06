@@ -10,6 +10,7 @@ import { installClassic } from './details/classic.js';
 import { installSims } from './sims.js';
 import { installBonus } from './bonus/index.js';
 import { installEvents } from './events.js';
+import { installQuests } from './quests.js';
 
 const $ = (s) => document.querySelector(s);
 const office = createOffice({ stage: $('#stage'), cv: $('#cv'), tagsEl: $('#tags') });
@@ -28,6 +29,7 @@ features.classic = installClassic(office);
 const stats = createStats(office);
 installScene(office, shell, stats);
 installUi(office, shell, stats, features);
+features.quests = installQuests(office, shell, net, stats, features);
 connect(office).then((link) => Object.assign(net, link));
 
 if (new URLSearchParams(location.search).has('debug'))

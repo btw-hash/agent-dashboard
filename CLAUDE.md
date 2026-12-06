@@ -46,6 +46,10 @@ Nox and its sibling bots post to `/api/demo` from localhost. Keep that payload w
   (seats, breaks, the lift, visitors); `world/furnish.js` places the furniture.
 - `shell/` Stage panels, agent card, TV mode, connect sheet. `net.js` talks to the server
   over `/ws`; with no server, or with `?sim`, `sim.js` makes agents up (the public demo).
+- `quests.js` is the sign at the door, the main quest, the handbook and the prize. It listens
+  to `office.emit('did', what, ...)`, which every feature sends once when a visitor does its
+  thing, and to `'badge'` for the secrets (`details/ui.js`). The prize is the roof
+  (`bonus/roof.js`) and `games/play/planes.js`, opened only from there.
 - `games/cabinet.js` is the one frame for the 18 games in `games/play/` (contract in its
   header). `sims.js`, `events.js`, `bonus/`, `details/` are features on top of the hooks.
 - `?debug` exposes `window.__office`. Headless checks: `prototypes/v3/checks/product-*.mjs`.

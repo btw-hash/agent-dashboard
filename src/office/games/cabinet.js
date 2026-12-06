@@ -29,6 +29,8 @@ export const FILE = {
   'Reaction test': 'reaction',
   Snake: 'snake',
   'Ping-pong': 'pingpong',
+  // the nineteenth, on the roof: in no list, opened from the roof only
+  'Paper planes': 'planes',
 };
 const TINT = {
   Hall: '#7aa2f7',
@@ -36,6 +38,7 @@ const TINT = {
   Gym: '#9ece6a',
   Lounge: '#e0af68',
   Cafe: '#39c5cf',
+  Roof: '#ffd23f',
 };
 export const FONT = '"Press Start 2P",monospace';
 const KEYS = {
@@ -185,6 +188,7 @@ export function installGames(office) {
     sound.unlock();
     sound.play('start');
     CAB.state = 'play';
+    office.emit('did', 'play', CAB.m.name);
     held.clear();
     CAB.run = d.start({
       w: scr.width,
@@ -345,7 +349,8 @@ export function installGames(office) {
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.id = 'gamesBtn';
-  btn.textContent = 'Games';
+  btn.innerHTML = 'Play <i>18</i>';
+  btn.dataset.hint = '18 small games on the machines downstairs.';
   btn.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(btn, document.querySelector('#tvBtn'));
   function drawList() {
@@ -400,5 +405,11 @@ export function installGames(office) {
     true
   );
   office.on('tv', (on) => on && (close(), setList(false)));
-  return { open, close, isOpen: () => CAB.state !== 'off' };
+  return {
+    open,
+    close,
+    isOpen: () => CAB.state !== 'off',
+    // for the checks: the running game's own view of itself, if it offers one
+    peek: () => (CAB.state === 'play' && CAB.run ? CAB.run : null),
+  };
 }

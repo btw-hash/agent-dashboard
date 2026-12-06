@@ -64,7 +64,8 @@ export function installSims(office, shell) {
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.id = 'simsBtn';
-  btn.textContent = 'Sims';
+  btn.textContent = 'Boss mode';
+  btn.dataset.hint = 'Send anyone on a break wherever you like.';
   btn.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(btn, document.querySelector('#tvBtn'));
 
@@ -184,6 +185,7 @@ export function installSims(office, shell) {
       }
     });
     if (!sent) say('No free spot there. Tap closer to a ring.');
+    else office.emit('did', 'boss');
   }
 
   office.on(
@@ -412,6 +414,9 @@ export function installSims(office, shell) {
     });
   });
   office.onFrame.push(() => on && refresh());
+
+  // an alarm outranks any order
+  office.on('alarm', () => [...ORD.keys()].forEach(release));
 
   return { isOn: () => on, set: setOn };
 }

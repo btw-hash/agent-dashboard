@@ -161,8 +161,15 @@ input:focus-visible {
   color: var(--text-hi);
   font-weight: 400;
 }
-.brand .by {
+/* one plain sentence about the place, always in sight */
+.brand .what {
   flex-basis: 100%;
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-hi);
+}
+.brand .by {
+  margin-left: 8px;
   font-size: 10px;
   color: var(--text-dim);
   text-decoration: none;
@@ -223,16 +230,32 @@ input:focus-visible {
   padding-top: 6px;
 }
 .tools .btn {
-  background: none;
-  border-color: transparent;
-  color: var(--text-dim);
+  color: var(--text);
 }
 .tools .btn:hover,
 .tools .btn[aria-pressed='true'] {
-  background: var(--surface-2);
   border-color: var(--border-hi);
   color: var(--text-hi);
   font-weight: 400;
+}
+.tools .btn[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.tools .btn i {
+  font-style: normal;
+  color: var(--warn);
+}
+/* what the button under the pointer does */
+.hint {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  top: calc(100% + 6px);
+  padding: 5px 9px;
+  font-size: 11px;
+  color: #07081a;
+  background: var(--warn);
+  pointer-events: none;
+  z-index: 3;
 }
 /* the close button every panel under the bar carries */
 .pclose {
@@ -330,6 +353,23 @@ input:focus-visible {
   margin: 0;
   color: var(--text-hi);
   line-height: 1.6;
+}
+/* what this person is, in the colour of the square over the head */
+.card .kind {
+  align-self: flex-start;
+  padding: 3px 6px;
+  font-size: 11px;
+  color: #07081a;
+  background: var(--text-dim);
+}
+.card .kind[data-k='w'] {
+  background: var(--ok);
+}
+.card .kind[data-k='t'] {
+  background: var(--think);
+}
+.card .kind[data-k='cat'] {
+  background: var(--warn);
 }
 .card .role {
   font-size: 11px;
@@ -436,6 +476,32 @@ input:focus-visible {
 .made a:focus-visible {
   color: var(--text-hi);
 }
+.stage.far .tags {
+  visibility: hidden;
+}
+.draghint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  bottom: calc(var(--b) + 46px);
+  padding: 8px 12px 6px;
+  font: 400 8px/1.4 var(--pixel);
+  color: #07081a;
+  background: var(--warn);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: sway 1.6s ease-in-out infinite;
+}
+@keyframes sway {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
 .toasts {
   position: absolute;
   left: 50%;
@@ -540,16 +606,35 @@ input:focus-visible {
   color: var(--text-hi);
   line-height: 1.7;
 }
+/* the sheet asks who came, and shows the one way that fits */
+.roles {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.whotab {
+  flex: 1 1 auto;
+  text-align: center;
+  cursor: pointer;
+}
+.whotab[aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #07081a;
+  font-weight: 700;
+}
 .way {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
+  gap: 8px;
+  min-height: 132px;
 }
-.way.first {
-  border-top: 0;
-  padding-top: 0;
+#tryMsg {
+  color: var(--text-hi);
+}
+#tryMsg:empty,
+#tryWhy:empty {
+  display: none;
 }
 .way h3 {
   margin: 0;
@@ -621,15 +706,19 @@ input:focus-visible {
     flex: 1 1 100%;
     text-align: center;
   }
-  /* one row that scrolls sideways: nine buttons would otherwise cover a third of the office */
+  /* two rows, every button in reach: a row that scrolled sideways hid the last ones */
   .tools {
-    gap: 2px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 3px;
   }
   .tools .btn {
-    flex: none;
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 10.5px;
+    padding: 6px 4px;
+  }
+  .brand .by {
+    display: block;
+    margin-left: 0;
   }
   .btn {
     padding: 6px 7px;
