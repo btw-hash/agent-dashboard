@@ -23,8 +23,8 @@ export function installClassic(office) {
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.id = 'classicBtn';
-  btn.textContent = 'Classic';
-  btn.title = 'A look at the old office';
+  btn.textContent = 'Old office';
+  btn.dataset.hint = 'A flashback to the previous version of the office.';
   btn.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(btn, document.querySelector('#tvBtn'));
 

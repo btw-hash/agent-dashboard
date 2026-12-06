@@ -23,6 +23,11 @@ test('the office opens with people at desks and on a break', async ({ page }) =>
   expect(s.seated).toBeLessThan(s.n);
   await expect(page.locator('#count')).toContainText('working');
   await expect(page.locator('#modeTag')).toBeVisible();
+  await expect(page.locator('.brand .what')).toContainText('AI agent');
+  // every button of the bar says what it does
+  await page.hover('#simsBtn');
+  await expect(page.locator('#hint')).toHaveText('Send anyone on a break wherever you like.');
+  expect(await page.locator('#tools .btn:not([data-hint])').count()).toBe(0);
   await expect(page.locator('.sheet .made a')).toHaveAttribute('href', 'https://btwstudio.dev');
   // the canvas is painted, not blank
   const colours = await page.evaluate(() => {
@@ -42,6 +47,8 @@ test('team list, agent card and TV mode', async ({ page }) => {
   await page.click('#teamBtn');
   await page.locator('#list .who').first().click();
   await expect(page.locator('#card h3')).not.toBeEmpty();
+  // the card says first what the person is
+  await expect(page.locator('#cardKind')).toContainText('AI agent');
   await page.click('#cx');
   await expect(page.locator('#card')).toBeHidden();
   await page.click('#tvBtn');
@@ -100,6 +107,12 @@ test('a game opens in the cabinet, plays and keeps its score', async ({ page }) 
 test('an agent reported from outside walks in and sits down', async ({ page }) => {
   const errors = await open(page);
   await page.click('#connectBtn');
+  // the demo has no agents of its own, so the sheet opens on the way that needs none
+  await expect(page.locator('.whotab[aria-selected="true"]')).toHaveText('No agents yet');
+  await page.click('.whotab[data-role="cc"]');
+  await expect(page.locator('#c1')).toBeVisible();
+  await expect(page.locator('#tryName')).toBeHidden();
+  await page.click('.whotab[data-role="none"]');
   await page.fill('#tryName', 'smoke-bot');
   await page.click('.st[data-s="working"]');
   await expect(page.locator('#tryMsg')).toContainText('smoke-bot');
@@ -117,6 +130,16 @@ test('fits a phone', async ({ page }) => {
   const errors = await open(page);
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(over).toBe(false);
+  // no button of the bar is off the edge
+  const off = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('#tools .btn')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left < 0 || r.right > innerWidth;
+      }).length
+  );
+  expect(off).toBe(0);
+  await expect(page.locator('#draghint')).toBeVisible();
   await page.click('#gamesBtn');
   await page.locator('.gamelist .gm', { hasText: 'Reaction test' }).click();
   const box = await page.locator('.cab').boundingBox();

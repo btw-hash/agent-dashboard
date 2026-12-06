@@ -71,7 +71,8 @@ export function installEvents(office, shell) {
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.id = 'eventsBtn';
-  btn.textContent = 'Events';
+  btn.textContent = 'Make a scene';
+  btn.dataset.hint = 'Order a pizza, start a party, cut the power.';
   btn.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(btn, document.querySelector('#tvBtn'));
   const KINDS = [
@@ -102,7 +103,7 @@ export function installEvents(office, shell) {
   ];
   function drawList() {
     list.innerHTML =
-      '<h2><span>EVENTS</span><span id="evNow">' +
+      '<h2><span>MAKE A SCENE</span><span id="evNow">' +
       (cur ? 'RUNNING' : 'QUIET') +
       '</span>' +
       CLOSE +

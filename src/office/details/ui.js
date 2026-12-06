@@ -147,6 +147,7 @@ export function installUi(office, shell, stats, features) {
   snd.className = 'btn';
   snd.id = 'soundBtn';
   snd.textContent = 'Sound';
+  snd.dataset.hint = 'Office sounds on or off.';
   snd.setAttribute('aria-pressed', 'false');
   document.querySelector('#tools').insertBefore(snd, document.querySelector('#teamBtn'));
   let audio = null;
