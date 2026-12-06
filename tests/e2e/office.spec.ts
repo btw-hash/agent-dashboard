@@ -104,6 +104,10 @@ test('a game opens in the cabinet, plays and keeps its score', async ({ page }) 
   await expect(page.locator('.gamelist .gm')).toHaveCount(18);
   await page.locator('.gamelist .gm', { hasText: 'Snake' }).click();
   await expect(page.locator('#cabT')).toHaveText('SNAKE');
+  // the start screen says how to play, in three lines, and what to press
+  await expect(page.locator('#slate li')).toHaveCount(3);
+  await expect(page.locator('#slate li').first()).toHaveText('Eat the bugs to grow.');
+  await expect(page.locator('#slate kbd')).toHaveText(['ARROWS']);
   await page.click('#go');
   // straight into the wall
   await expect(page.locator('#slate')).toContainText('GAME OVER', { timeout: 15000 });
@@ -132,6 +136,14 @@ test('an agent reported from outside walks in and sits down', async ({ page }) =
     null,
     { timeout: 30000 }
   );
+  // a line over its head says in plain words what just happened to it
+  await office(page, "o.net.report('smoke-bot', 'done')");
+  await page.waitForFunction(() =>
+    (window as any).__office.captions
+      .state()
+      .some((c: any) => c.name === 'smoke-bot' && c.text === 'Task done!')
+  );
+  await expect(page.locator('.cap', { hasText: 'Task done!' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

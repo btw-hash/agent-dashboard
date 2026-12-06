@@ -55,6 +55,13 @@ const SIGN = [
 export default {
   size: [W, H],
   how: 'REPEAT THE SIGNS',
+  rules: [
+    'The ball shows a row of signs.',
+    'Give them back in the same order.',
+    'Every round adds one sign. One mistake ends it.',
+  ],
+  keys: '[CLICK] a card · or [ARROWS]: each card has its side',
+  touch: '[TAP] a card · or the [D-PAD]: each card has its side',
   pad: true,
   a: '',
   start(api) {

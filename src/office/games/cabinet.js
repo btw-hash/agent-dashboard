@@ -4,7 +4,11 @@ import { sound } from './sfx.js';
 import { panel, CLOSE } from '../shell/panels.js';
 
 // One frame for all 18 games. A game is a module in ./play/ whose default export is
-//   { size: [w, h], how: 'D-PAD', pad: true, a: 'SPIN', low: false, unit: '', text: false, quiet: false, start(api) }
+//   { size: [w, h], how: 'HOLD REELS', rules: [...], keys: '', touch: '', pad: true, a: 'SPIN', low: false,
+//     unit: '', text: false, quiet: false, start(api) }
+// how is the three words under the score. rules are the three lines of the start screen, in plain
+// words: what you do, how, when it ends. keys and touch say what to press with a mouse and keys or
+// with a finger; a word in [brackets] is drawn as a key
 // and start(api) returns any of { key(k), up(k), tap(x, y), move(x, y), hold(x, y), char(ch), tick(dt), draw(ctx) }.
 // k is 'up' | 'down' | 'left' | 'right' | 'a'. The frame owns the loop, the exit and the scores:
 // the game reports through api.score(n) and ends with api.over(n). The frame clicks on every press unless
@@ -112,6 +116,7 @@ export function installGames(office) {
     const c = $('#slate'),
       d = CAB.d;
     c.hidden = false;
+    c.classList.toggle('rules', kind === 'title' && !!d);
     if (kind === 'over')
       c.innerHTML =
         '<b>GAME OVER</b><span>SCORE ' +
@@ -121,16 +126,24 @@ export function installGames(office) {
         '<button id="go">PLAY AGAIN</button>';
     else if (kind === 'load')
       c.innerHTML = '<b>' + CAB.m.name.toUpperCase() + '</b><span>LOADING</span>';
+    else if (d)
+      c.innerHTML =
+        '<h4>HOW TO PLAY</h4><ol>' +
+        d.rules.map((r) => '<li>' + r + '</li>').join('') +
+        '</ol><p class="keys">' +
+        (matchMedia('(pointer: coarse)').matches ? d.touch : d.keys)
+          .split(' · ')
+          .map((k) => '<i>' + k.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>') + '</i>')
+          .join('') +
+        '</p><button id="go" class="blink">PRESS START</button>';
     else
       c.innerHTML =
         '<b>' +
         CAB.m.name.toUpperCase() +
         '</b>' +
-        (d
-          ? '<span>' + d.how + '</span><button id="go" class="blink">PRESS START</button>'
-          : CAB.stale
-            ? '<span>THE OFFICE WAS UPDATED</span><button id="go" class="blink">RELOAD</button>'
-            : '<span>OUT OF ORDER</span>');
+        (CAB.stale
+          ? '<span>THE OFFICE WAS UPDATED</span><button id="go" class="blink">RELOAD</button>'
+          : '<span>OUT OF ORDER</span>');
     const b = c.querySelector('#go');
     if (b) b.onclick = d || kind === 'over' ? play : () => location.reload();
   }
@@ -167,6 +180,21 @@ export function installGames(office) {
     scr.height = h;
     sx.fillStyle = '#04060a';
     sx.fillRect(0, 0, w, h);
+    // behind the rules: the game as it looks before the first move
+    if (d)
+      try {
+        const still = d.start({
+          w,
+          h,
+          font: FONT,
+          held: () => false,
+          score() {},
+          over() {},
+        });
+        if (still.draw) still.draw(sx);
+      } catch {
+        // a game that cannot be drawn cold keeps the dark screen
+      }
     $('#dpad').style.visibility = d && d.pad ? 'visible' : 'hidden';
     const a = $('#btnA');
     a.style.visibility = d && d.a ? 'visible' : 'hidden';

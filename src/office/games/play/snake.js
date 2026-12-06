@@ -11,7 +11,14 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export default {
   size: [W, H],
-  how: 'D-PAD',
+  how: 'STEER THE SNAKE',
+  rules: [
+    'Eat the bugs to grow.',
+    'Coffee makes you fast for a moment, a star is worth 5.',
+    'A wall or your own tail ends the run.',
+  ],
+  keys: '[ARROWS] steer',
+  touch: '[D-PAD] steers · or [TAP] the side to turn to',
   pad: true,
   a: '',
   start(api) {

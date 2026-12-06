@@ -25,6 +25,13 @@ function disc(c, cx, cy, r, col) {
 export default {
   size: [W, H],
   how: 'TAP ON GREEN',
+  rules: [
+    'Wait for the light to turn green.',
+    'Then press as fast as you can.',
+    'Five rounds. Too early costs 600 ms. Less is better.',
+  ],
+  keys: '[SPACE] or [CLICK]',
+  touch: '[TAP] the screen',
   a: 'TAP',
   low: true,
   unit: ' MS',

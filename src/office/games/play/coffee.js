@@ -70,6 +70,13 @@ const HEART = (R, x, y, c) => {
 export default {
   size: [SW, SH],
   how: 'BUILD THE ORDER',
+  rules: [
+    'The first in line shows the drink they want over their head.',
+    'Add its parts to the glass in the same order, left to right.',
+    'A wrong part spills the glass. Three walk-outs end the shift.',
+  ],
+  keys: '[CLICK] a part to add it · or [LEFT / RIGHT] and [SPACE]',
+  touch: '[TAP] a part to add it',
   pad: true,
   a: 'ADD',
   start(api) {

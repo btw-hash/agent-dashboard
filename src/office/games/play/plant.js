@@ -90,7 +90,14 @@ const CAN = [
 
 export default {
   size: [W, H],
-  how: 'TAP A PLANT',
+  how: 'KEEP THEM GREEN',
+  rules: [
+    'Five plants dry out, each at its own speed.',
+    'Water a plant before its leaves fade.',
+    'A plant that is still wet makes a puddle: -15. 45 seconds.',
+  ],
+  keys: '[CLICK] a plant to water it · or [LEFT / RIGHT] and [SPACE]',
+  touch: '[TAP] a plant to water it',
   pad: true,
   a: 'WATER',
   start(api) {

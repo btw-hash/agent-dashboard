@@ -40,7 +40,14 @@ const spread = (n) => (n < 2 ? 0 : Math.min(14, Math.floor(74 / (n - 1))));
 
 export default {
   size: [W, H],
-  how: 'BUTTONS',
+  how: 'PICK A MOVE',
+  rules: [
+    'Get closer to 21 than the dealer, without going over.',
+    'HIT takes one more card, STAND keeps what you have.',
+    'Ten hands of 10 chips. The chips you keep are the score.',
+  ],
+  keys: '[CLICK] a button · or [LEFT / RIGHT] and [SPACE]',
+  touch: '[TAP] a button on the table',
   pad: true,
   a: 'OK',
   start(api) {

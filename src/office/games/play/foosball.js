@@ -57,7 +57,14 @@ const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export default {
   size: [W, H],
-  how: 'POINTER',
+  how: 'MOVE YOUR RODS',
+  rules: [
+    'Your men are the blue ones. Their rods slide up and down together.',
+    'Knock the ball into the goal on the right.',
+    'First to 5 goals wins. The other side plays by itself.',
+  ],
+  keys: '[MOUSE] moves the rods · [CLICK] serves · or [UP / DOWN] and [SPACE]',
+  touch: '[DRAG] on the table to move the rods · [SERVE] puts the ball in',
   pad: true,
   a: 'SERVE',
   start(api) {

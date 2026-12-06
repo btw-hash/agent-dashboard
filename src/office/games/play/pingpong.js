@@ -38,7 +38,14 @@ function racket(c, x, y, col, side) {
 
 export default {
   size: [W, H],
-  how: 'POINTER',
+  how: 'MOVE THE RACKET',
+  rules: [
+    'Your racket is the blue one on the left.',
+    'Send the ball back. Its shadow shows how high it flies.',
+    'First to 5 points. The other side speeds up as you score.',
+  ],
+  keys: '[MOUSE] moves the racket · [CLICK] serves · or [UP / DOWN] and [SPACE]',
+  touch: '[DRAG] on the table to move the racket · [SERVE] starts the point',
   pad: true,
   a: 'SERVE',
   start(api) {

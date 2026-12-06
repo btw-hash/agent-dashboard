@@ -50,6 +50,13 @@ const CAUGHT = [0, 1].map((f) => bugSprite(f, '#7cff6b'));
 export default {
   size: [W, H],
   how: 'TAP AND HOLD',
+  rules: [
+    'Ten bugs hide under the squares.',
+    'A number says how many bugs touch that square.',
+    'Open every clean square. Faster is more points, a bug is zero.',
+  ],
+  keys: '[CLICK] open · [LONG CLICK] flag a bug · or [ARROWS] and [SPACE]',
+  touch: '[TAP] open · [LONG TAP] flag a bug',
   pad: true,
   a: 'OPEN',
   start(api) {

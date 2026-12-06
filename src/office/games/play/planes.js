@@ -24,6 +24,13 @@ const wx = (c) => BX + 4 + c * (WW + GX),
 export default {
   size: [W, H],
   how: 'AIM AND LET GO',
+  rules: [
+    'Throw paper planes into the lit windows across the street.',
+    'The wind bends the flight: the windsock shows where it blows.',
+    'Ten planes. Higher windows pay more, a waving neighbour 50.',
+  ],
+  keys: '[MOUSE] aims · [CLICK] throws · or [ARROWS] and [SPACE]',
+  touch: '[TAP] where to throw · or aim with the [D-PAD] and [THROW]',
   a: 'THROW',
   pad: true,
   start(api) {

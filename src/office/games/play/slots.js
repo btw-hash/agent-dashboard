@@ -106,6 +106,13 @@ const ease = (t) => 1 - (1 - t) ** 3;
 export default {
   size: [W, H],
   how: 'HOLD REELS',
+  rules: [
+    'SPIN, then hold up to two reels you like.',
+    'SPIN again for the others, or TAKE what you have.',
+    'Three alike pay big, any pair pays 3. Ten rounds.',
+  ],
+  keys: '[SPACE] spin · [CLICK] a reel to hold it · [DOWN] take',
+  touch: '[TAP] a reel to hold it · SPIN and TAKE are on the screen',
   pad: true,
   a: 'SPIN',
   start(api) {
