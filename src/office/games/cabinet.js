@@ -185,6 +185,7 @@ export function installGames(office) {
     sound.unlock();
     sound.play('start');
     CAB.state = 'play';
+    office.emit('did', 'play', CAB.m.name);
     held.clear();
     CAB.run = d.start({
       w: scr.width,

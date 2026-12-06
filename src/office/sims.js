@@ -185,6 +185,7 @@ export function installSims(office, shell) {
       }
     });
     if (!sent) say('No free spot there. Tap closer to a ring.');
+    else office.emit('did', 'boss');
   }
 
   office.on(

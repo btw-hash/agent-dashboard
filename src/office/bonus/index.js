@@ -134,6 +134,7 @@ export function installBonus(office, shell) {
     el.style.setProperty('--oy', s[1] + 'px');
     view = id;
     byIdle = !!idle;
+    if (!idle) office.emit('did', 'view', id);
     el.hidden = false;
     root.hidden = false;
     $('.bx-cap').textContent = CAPS[id] + (idle ? ' · SCREENSAVER' : '');

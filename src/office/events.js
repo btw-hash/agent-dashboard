@@ -162,7 +162,7 @@ export function installEvents(office, shell) {
       h = e.target.closest('.hol');
     if (b && !b.disabled) {
       if (innerWidth <= 760) setList(false);
-      run(b.dataset.e);
+      if (run(b.dataset.e) !== false) office.emit('did', 'scene', b.dataset.e);
     } else if (h) {
       holMode = h.dataset.h;
       setHoliday();

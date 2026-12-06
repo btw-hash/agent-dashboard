@@ -38,6 +38,7 @@ export function installClassic(office) {
   async function run() {
     if (busy) return false;
     busy = true;
+    office.emit('did', 'classic');
     btn.setAttribute('aria-pressed', 'true');
     await pop();
     view.hidden = false;
