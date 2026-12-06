@@ -33,7 +33,7 @@ export const BADGE = {
   owl: ['Night owl', 'Saw the office at night'],
   ten: ['Shipping day', 'Ten tasks finished in one day'],
   full: ['Full house', 'Twelve agents working at once'],
-  disco: ['Secret disco', 'Typed disco, or knocked three times on the neon sign'],
+  disco: ['Secret disco', 'Typed disco, or flicked the lamp in the hall three times'],
 };
 const esc = (s) =>
   String(s).replace(
@@ -279,10 +279,11 @@ export function installUi(office, shell, stats, features) {
   office.on('event', (type) => {
     if (type === 'cheer' && stats.day().done >= 10) award('ten');
   });
-  // the same secret for a screen without keys: three knocks on the neon sign
+  // the same secret for a screen without keys: three taps on the floor lamp between the desks,
+  // which the bar never covers
   let knocks = [];
   office.on('pick', (a, at) => {
-    if (a || !at || at[0] < 8 || at[0] > 48 || at[1] < 8 || at[1] > 28) return;
+    if (a || !at || at[0] < 219 || at[0] > 235 || at[1] < 110 || at[1] > 150) return;
     const now = performance.now();
     knocks = knocks.filter((t) => now - t < 2500).concat(now);
     if (knocks.length < 3 || !features.events || features.events.run('party') === false) return;

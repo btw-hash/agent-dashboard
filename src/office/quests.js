@@ -118,17 +118,21 @@ export function installQuests(office, shell, net, stats, features) {
   // ── the cat leads ──────────────────────────────────────────────
   const home = CAT.path;
   let mark = null,
-    lead = null;
+    lead = null,
+    meetWho = null;
   function leadTo(x, y) {
     const pts = bfs(nearNode(CAT.x, CAT.y), nearNode(x, y)).map((n) => NODE[n]);
     CAT.path = [[CAT.x, CAT.y], ...pts, [x, y, 1e9]];
     CAT.i = 0;
     CAT.wait = 0;
+    // a guide does not stroll: the visitor is waiting
+    CAT.pace = 48;
     lead = [x, y];
   }
   function leadOff() {
     if (!lead) return;
     lead = null;
+    CAT.pace = 0;
     // back on patrol from the nearest point of the round
     let best = 0;
     home.forEach((p, i) => {
@@ -146,7 +150,13 @@ export function installQuests(office, shell, net, stats, features) {
   // where the cat waits for each step of the main quest
   function place(id) {
     if (id === 'meet') {
-      const p = P.find((q) => q.seat && q.st === 'w' && !q.gone);
+      // the nearest one at work, and the same one for as long as they stay at it
+      const ok = (q) => q.seat && q.st === 'w' && !q.gone;
+      if (!meetWho || !ok(meetWho))
+        meetWho = P.filter(ok).sort(
+          (a, b) => Math.hypot(a.x - CAT.x, a.y - CAT.y) - Math.hypot(b.x - CAT.x, b.y - CAT.y)
+        )[0];
+      const p = meetWho;
       return p ? [p.x + 12, laneY(p), p] : null;
     }
     if (id === 'hire' || id === 'door') return [LIFT[0] - 18, 84];
@@ -239,7 +249,11 @@ export function installQuests(office, shell, net, stats, features) {
           ? '<button class="btn go" data-s="done">Task done!</button>'
           : id === 'rest'
             ? '<button class="btn go" data-s="idle">Coffee break</button>'
-            : '<button class="btn" data-a="where">Show me</button>';
+            : id === 'play'
+              ? '<button class="btn go" data-a="where">Show me the games</button>'
+              : id === 'door'
+                ? '<button class="btn go" data-a="where">Open the door</button>'
+                : '<button class="btn" data-a="where">Show me</button>';
     track.innerHTML =
       '<div class="qtop"><h2>FIRST DAY ' +
       (i + 1) +
@@ -285,8 +299,12 @@ export function installQuests(office, shell, net, stats, features) {
       drawTrack();
     } else if (b.dataset.s) signal(b.dataset.s);
     else if (b.dataset.a === 'where') {
-      if (id === 'play') show('#gamesBtn');
-      else if (id === 'door') show('#connectBtn');
+      // the last two steps are a press away, so the button makes it: the list of games with
+      // their marks in the office, and the sheet behind the loud button
+      if (id === 'play') {
+        if ($('#gamesBtn').getAttribute('aria-pressed') !== 'true') $('#gamesBtn').click();
+        show('#gamesBtn');
+      } else if (id === 'door') shell.connect();
       else {
         const at = place(id);
         if (at) show(at[2] ? [at[2].x, at[2].y - 14] : [at[0], at[1]]);

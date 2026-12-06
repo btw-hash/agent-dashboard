@@ -215,6 +215,10 @@
 .qlog li.ok {
   border-color: var(--ok);
 }
+/* room for the stamp, so it never sits on the hint */
+.qlog li.ok small {
+  padding-right: 42px;
+}
 .qlog li.ok::after {
   content: 'DONE';
   position: absolute;

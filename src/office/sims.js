@@ -415,5 +415,8 @@ export function installSims(office, shell) {
   });
   office.onFrame.push(() => on && refresh());
 
+  // an alarm outranks any order
+  office.on('alarm', () => [...ORD.keys()].forEach(release));
+
   return { isOn: () => on, set: setOn };
 }

@@ -228,3 +228,27 @@ test('every quest done adds a floor to the lift, with a game that is on no list'
   await expect(page.locator('.bx-roof')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('a fire drill takes everyone, whoever was walking to a desk or asleep included', async ({
+  page,
+}) => {
+  // out and back takes about half a minute by itself
+  test.setTimeout(120000);
+  const errors = await open(page);
+  // night: somebody is asleep on the sofa, and people are on their way to desks all the time
+  await page.evaluate(() => (window as any).__office.office.setHour(2));
+  await page.waitForTimeout(6000);
+  const all = await office(page, 'o.office.P.length');
+  expect(await office(page, 'o.events.run("drill")')).not.toBe(false);
+  await page.waitForFunction(() => (window as any).__office.events.phase() === 'empty', null, {
+    timeout: 40000,
+  });
+  expect(await office(page, 'o.office.P.filter((p) => !p.gone).map((p) => p.name)')).toEqual([]);
+  expect(await office(page, 'o.office.P.length')).toBe(all);
+  // and they all come back by the lift
+  await page.waitForFunction(() => !(window as any).__office.events.busy(), null, {
+    timeout: 60000,
+  });
+  expect(await office(page, 'o.office.P.filter((p) => p.gone || p.hold).length')).toBe(0);
+  expect(errors).toEqual([]);
+});
