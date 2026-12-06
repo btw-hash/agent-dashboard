@@ -64,6 +64,11 @@ Other endpoints: `GET /api/state`, `GET /api/health`, `DELETE /api/event/<id>`.
   blackout, holidays.
   They hang on real signals (three tool errors in a minute start a drill) and can be fired
   by hand.
+- **Quests.** A sign at the door offers a two-minute first day led by the cat (hire an agent
+  of your own, see a task through), a plain look around, or the way in for real agents. A
+  handbook of side quests covers everything else in the office; the old achievements are its
+  secrets. Whoever does them all gets one more floor in the lift: the roof, and a nineteenth
+  game that is on no list.
 - **Three bonus views**, entered through objects: a terminal (server rack or the backtick
   key), windows at night (telescope, also the screensaver), a 3D miniature (3D printer).
 - **Small things.** Clock-driven light, a cat that brings bugs, a goose that steals sticky

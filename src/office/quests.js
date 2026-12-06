@@ -1,7 +1,7 @@
 import './quests.css';
 import { NODE, GAMES, DOORS, LIFT, bfs } from './world/plan.js';
 import { nearNode } from './world/crowd.js';
-import { INK } from './engine/pixel.js';
+import { INK, text } from './engine/pixel.js';
 import { BADGE } from './details/ui.js';
 
 // Quests teach the office by doing. A main quest of six steps, led by the cat, shows what the
@@ -389,6 +389,25 @@ export function installQuests(office, shell, net, stats, features) {
   });
 
   // ── the prize ──────────────────────────────────────────────────
+  // the button the lift did not have: lit beside its doors once the roof is open
+  office.glow.push((T) => {
+    if (!S.prize) return;
+    const x = LIFT[0] + 22,
+      on = ((T * 1.5) | 0) % 4 !== 0;
+    // low on the frame, where the bar does not cover it
+    px(x - 1, 33, 7, 9, INK);
+    px(x, 34, 5, 7, on ? (gold() ? '#ffd23f' : '#ffb347') : '#8a5a1e');
+    text(office.g, 'R', x + 1, 35, INK);
+    if (on) {
+      px(x - 3, 37, 1, 1, '#ffd23f');
+      px(x + 7, 37, 1, 1, '#ffd23f');
+      px(x + 2, 31, 1, 1, '#ffd23f');
+    }
+  });
+  office.on('planes', () => {
+    if (features.games)
+      features.games.open({ name: 'Paper planes', room: 'Roof', n: 19, x: LIFT[0], y: 40 });
+  });
   function unlock() {
     S.prize = true;
     save();

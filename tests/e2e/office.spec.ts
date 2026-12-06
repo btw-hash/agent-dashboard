@@ -1,8 +1,18 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // The office on simulated agents, so the test does not depend on what runs on this machine.
-async function open(page: Page) {
+// A first visit is met by the sign at the door; the tests that are not about it come as a
+// visitor who has already chosen to look around.
+async function open(page: Page, firstVisit = false) {
   const errors: string[] = [];
+  if (!firstVisit)
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('agent_office_quests'))
+        localStorage.setItem(
+          'agent_office_quests',
+          JSON.stringify({ mode: 'free', done: {}, games: [], agent: '' })
+        );
+    });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto('/?sim&debug');
@@ -146,5 +156,75 @@ test('fits a phone', async ({ page }) => {
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(391);
   expect(box!.y + box!.height).toBeLessThanOrEqual(781);
+  expect(errors).toEqual([]);
+});
+
+test('the sign at the door offers three ways, and the quest counts what a visitor does', async ({
+  page,
+}) => {
+  const errors = await open(page, true);
+  await expect(page.locator('.qsign')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.qways .btn')).toHaveCount(3);
+  await page.click('.qways [data-w="quest"]');
+  await expect(page.locator('.qtrack h2')).toHaveText('FIRST DAY 1/6');
+  // the cat leaves its round to show the way
+  expect(await office(page, 'o.office.CAT.path.length')).not.toBe(10);
+  // a tap on somebody at a desk is the first step
+  const at: any = await office(
+    page,
+    '(() => { const p = o.office.P.find((q) => q.seat && !q.gone), s = o.office.cam.toScreen(p.x, p.y - 8), r = document.querySelector("#cv").getBoundingClientRect(); return [r.left + s[0], r.top + s[1]]; })()'
+  );
+  await page.mouse.click(at[0], at[1]);
+  await expect(page.locator('.qtrack h2')).toHaveText('FIRST DAY 2/6');
+  await page.click('#cx');
+  await page.fill('#qName', 'quest-bot');
+  await page.click('.qtrack [data-a="hire"]');
+  // hired when it has sat down, not when it steps out of the lift
+  await expect(page.locator('.qtrack h2')).toHaveText('FIRST DAY 3/6', { timeout: 30000 });
+  await page.click('#questBtn');
+  await expect(page.locator('.qlog li')).toHaveCount(29);
+  await expect(page.locator('.qlog li.ok')).not.toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.qveil')).toBeHidden();
+  // the quest can be put away, and the choice is remembered
+  await page.click('.qtrack [data-a="quit"]');
+  await expect(page.locator('.qtrack')).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => (window as any).__office?.office.P.length > 0);
+  await page.waitForTimeout(4000);
+  await expect(page.locator('.qsign')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('every quest done adds a floor to the lift, with a game that is on no list', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  expect(await office(page, 'o.office.DOORS.some((d) => d.id === "roof")')).toBe(false);
+  await page.evaluate(() => (window as any).__office.quests.finish());
+  expect(await office(page, 'o.office.DOORS.some((d) => d.id === "roof")')).toBe(true);
+  await page.click('#questBtn');
+  await page.click('.qlog [data-a="roof"]');
+  await expect(page.locator('.bx-roof')).toBeVisible({ timeout: 10000 });
+  // the view opens like an iris from the lift: the table is in reach once it is fully open
+  await page.waitForTimeout(900);
+  const at: any = await office(
+    page,
+    '(() => { const c = document.querySelector(".bx-roof").getBoundingClientRect(), h = o.bonus.state().roofHot, s = Math.min(c.width / 320, c.height / 180); return [c.left + (c.width - 320 * s) / 2 + h[0] * 320 * s, c.top + (c.height - 180 * s) / 2 + h[1] * 180 * s]; })()'
+  );
+  await page.mouse.click(at[0], at[1]);
+  await expect(page.locator('#cabT')).toHaveText('PAPER PLANES');
+  await expect(page.locator('#cabR')).toContainText('19/18');
+  // the list downstairs still has eighteen, and this one is not among them
+  expect(await office(page, 'o.office.GAMES.map((g) => g.name)')).not.toContain('Paper planes');
+  expect(await office(page, 'o.office.GAMES.length')).toBe(18);
+  await page.click('#go');
+  await page.waitForFunction(() => !!(window as any).__office.games.peek());
+  // Escape closes the game and leaves the roof, a second one leaves the roof
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cabveil')).toBeHidden();
+  await expect(page.locator('.bx-roof')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.bx-roof')).toBeHidden();
   expect(errors).toEqual([]);
 });
