@@ -3,6 +3,7 @@ import { NODE, GAMES, DOORS, LIFT, bfs } from './world/plan.js';
 import { nearNode } from './world/crowd.js';
 import { INK, text } from './engine/pixel.js';
 import { BADGE } from './details/ui.js';
+import { hatLift } from './art/pets.js';
 
 // Quests teach the office by doing. A main quest of six steps, led by the cat, shows what the
 // place is; a handbook of side quests covers everything else a visitor can do; the secrets are
@@ -219,7 +220,7 @@ export function installQuests(office, shell, net, stats, features) {
     }
     // the cat has something to say
     if (lead && !track.hidden)
-      arrow(Math.round(CAT.x) + (CAT.flip ? -3 : 3), Math.round(CAT.y) - 15);
+      arrow(Math.round(CAT.x) + (CAT.flip ? -3 : 3), Math.round(CAT.y) - 15 - hatLift(CAT.wear));
     // the first minute of a first visit: everything that opens something twinkles
     if (fresh && T < 70 && !shell.isTv()) {
       const spots = GAMES.map((m) => [m.x, m.y - 2]).concat(DOORS.map((d) => [d.x, d.y]));

@@ -1,13 +1,40 @@
 import { spr, inked, flip, tone, INK } from '../engine/pixel.js';
 
 const petCache = new Map();
-function catSprite(f, sit, fl) {
-  const k = 'cat' + f + sit + fl;
+// HAT more rows on top of the sprite when the cat wears something: the sprite grows upward,
+// so whoever draws it lifts it by the same amount (see hatLift)
+const HAT = 6;
+const hatLift = (wear) => (wear ? HAT : 0);
+function catSprite(f, sit, fl, wear) {
+  const k = 'cat' + f + sit + fl + (wear || '');
   let s = petCache.get(k);
   if (s) return s;
   const c = '#f08a3c',
-    d = '#d9722a';
-  let b = spr(18, 12, (R) => {
+    d = '#d9722a',
+    top = hatLift(wear);
+  let b = spr(18, 12 + top, (r) => {
+    const R = (x, y, w, h, col) => r(x, y + top, w, h, col);
+    body(R);
+    // the hat is part of the cat: it moves with the head in every frame and turns with it
+    if (wear === 'xmas') {
+      // the head's left edge: sitting and walking hold it in different places
+      const h = sit ? 9 : 11,
+        red = '#e03131',
+        shade = '#b3202a';
+      R(h, -1, 6, 1, red);
+      R(h, -2, 5, 1, red);
+      R(h, -3, 4, 1, red);
+      R(h - 1, -4, 3, 1, red);
+      R(h + 4, -1, 2, 1, shade);
+      R(h + 3, -2, 2, 1, shade);
+      // the tip flops back, away from the face, and ends in a bobble
+      R(h - 3, -5, 2, 2, '#fff');
+      // the fur band sits low, over the ears
+      R(h - 1, 0, 8, 2, '#fff');
+      R(h - 1, 1, 8, 1, '#dfe3ee');
+    }
+  });
+  function body(R) {
     if (sit) {
       R(4, 4, 8, 7, c);
       R(5, 3, 6, 2, c);
@@ -41,7 +68,7 @@ function catSprite(f, sit, fl) {
       R(0, 2 + (f % 2), 2, 2, d);
       R(1, 3, 3, 2, d);
     }
-  });
+  }
   if (fl) b = flip(b);
   s = inked(b);
   petCache.set(k, s);
@@ -73,4 +100,4 @@ function gooseSprite(f, fl) {
   return s;
 }
 
-export { catSprite, gooseSprite };
+export { catSprite, gooseSprite, hatLift };

@@ -977,16 +977,6 @@ export function installEvents(office, shell) {
       px(x + (k ? 2 : 1), 30, 6, 1, '#f4f9ff');
       px(x + (k ? 10 : 9), 30, 4, 1, '#f4f9ff');
     });
-  const catHat = () => {
-    const x = Math.round(CAT.x) + (CAT.flip ? -8 : 3),
-      y = Math.round(CAT.y) - (CAT.sit ? 13 : 12);
-    px(x - 2, y - 5, 8, 6, INK);
-    px(x + 3, y - 7, 4, 4, INK);
-    px(x - 1, y - 4, 6, 3, '#e03131');
-    px(x + 3, y - 6, 2, 2, '#e03131');
-    px(x - 1, y - 1, 6, 1, '#fff');
-    px(x + 4, y - 6, 2, 2, '#fff');
-  };
   const PUMPKINS = [
     [524, 60],
     [232, 196],
@@ -1000,6 +990,8 @@ export function installEvents(office, shell) {
     liftOwned = false;
   office.extra.push((T, dt, put, FX) => {
     TT = T;
+    // the cat's hat is drawn into its own sprite (art/pets.js), so it sits on the head
+    CAT.wear = HOL === 'xmas' ? 'xmas' : null;
     for (let i = LATER.length - 1; i >= 0; i--) if (T >= LATER[i][0]) LATER.splice(i, 1)[0][1]();
     if (cur) {
       if (cur.tick) cur.tick(T, dt);
@@ -1314,7 +1306,6 @@ export function installEvents(office, shell) {
           if (p.now !== 'sleep' && !p.gone) HAT(Math.round(p.x), Math.round(headTop(p)));
         });
         crowd.guests.forEach((v) => !v.gone && HAT(Math.round(v.x), Math.round(headTop(v))));
-        if (HOL === 'xmas') catHat();
       });
     }
     if (HOL === 'xmas') {

@@ -2,7 +2,7 @@ import { LW, LH, INK, mk, text, hexA } from './engine/pixel.js';
 import { createCamera } from './engine/camera.js';
 import { sprite, sleeper, frameOf, build } from './art/people.js';
 import { chairBack, chairTop, F } from './art/furniture.js';
-import { catSprite, gooseSprite } from './art/pets.js';
+import { catSprite, gooseSprite, hatLift } from './art/pets.js';
 import { WALL, ROOMS, GAMES, DOORS, WINS, LIGHTS, SPOT, sky, paintBg } from './world/plan.js';
 import { furnish, deskProps } from './world/furnish.js';
 import { createCrowd, SEATS, sitting, spriteY, headTop, pipY } from './world/crowd.js';
@@ -465,9 +465,14 @@ export function createOffice({ stage, cv, tagsEl }) {
     put(CAT.y, () => {
       shadow(CAT.x, CAT.y + 1, 6);
       blit(
-        catSprite(CAT.sit ? ((T * 2) | 0) % 2 : Math.floor(CAT.dist / 2.4) % 4, CAT.sit, CAT.flip),
+        catSprite(
+          CAT.sit ? ((T * 2) | 0) % 2 : Math.floor(CAT.dist / 2.4) % 4,
+          CAT.sit,
+          CAT.flip,
+          CAT.wear
+        ),
         CAT.x - 10,
-        CAT.y - 12
+        CAT.y - 12 - hatLift(CAT.wear)
       );
     });
     const gm = GOOSE.hold ? false : step(GOOSE, dt, 11);
