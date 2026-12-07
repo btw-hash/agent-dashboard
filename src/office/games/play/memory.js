@@ -93,7 +93,14 @@ function note(c, x, y, w, h, sym) {
 
 export default {
   size: [W, H],
-  how: 'TAP',
+  how: 'FIND THE PAIRS',
+  rules: [
+    'Turn over two notes at a time.',
+    'The same picture twice is a pair, and it is yours.',
+    'Find all six pairs. Fewer tries, more points.',
+  ],
+  keys: '[CLICK] a note to turn it over',
+  touch: '[TAP] a note to turn it over',
   start(api) {
     const fx = createFx();
     const deck = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5];

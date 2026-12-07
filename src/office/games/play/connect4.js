@@ -121,6 +121,13 @@ const PLATE = inked(
 export default {
   size: [W, H],
   how: 'TAP A COLUMN',
+  rules: [
+    'You drop red discs, your opponent yellow, turn by turn.',
+    'Four in a row wins: across, up or on a slant.',
+    'Every win is a point and a new board. A loss ends the run.',
+  ],
+  keys: '[CLICK] a column · or [LEFT / RIGHT] and [SPACE]',
+  touch: '[TAP] a column',
   pad: true,
   a: 'DROP',
   start(api) {

@@ -11,6 +11,7 @@ import { installSims } from './sims.js';
 import { installBonus } from './bonus/index.js';
 import { installEvents } from './events.js';
 import { installQuests } from './quests.js';
+import { installCaptions } from './captions.js';
 
 const $ = (s) => document.querySelector(s);
 const office = createOffice({ stage: $('#stage'), cv: $('#cv'), tagsEl: $('#tags') });
@@ -30,6 +31,7 @@ const stats = createStats(office);
 installScene(office, shell, stats);
 installUi(office, shell, stats, features);
 features.quests = installQuests(office, shell, net, stats, features);
+features.captions = installCaptions(office);
 connect(office).then((link) => Object.assign(net, link));
 
 if (new URLSearchParams(location.search).has('debug'))

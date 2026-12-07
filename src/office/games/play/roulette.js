@@ -78,7 +78,14 @@ const disc = (c, cx, cy, r, col) => {
 
 export default {
   size: [W, H],
-  how: 'TAP',
+  how: 'PLACE YOUR BETS',
+  rules: [
+    'Put chips on numbers, or on red, black, even, odd, low, high.',
+    'A number pays 36 for 1, the wide bets pay 2 for 1.',
+    'Ten spins from 100 chips. What is left is the score.',
+  ],
+  keys: '[CLICK] a cell: +5 · [LONG CLICK] -5 · [SPACE] spin',
+  touch: '[TAP] a cell: +5 · [LONG TAP] -5 · then SPIN on the table',
   start(api) {
     const fx = createFx(),
       fly = createFlyers();

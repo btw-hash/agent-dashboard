@@ -73,7 +73,14 @@ function preflop(hole) {
 
 export default {
   size: [W, H],
-  how: 'BUTTONS',
+  how: 'PICK A MOVE',
+  rules: [
+    'You get two cards, five more lie on the table for both.',
+    'The best five cards take the pot. Check, bet or fold.',
+    'Ten hands of 10 chips. The chips you keep are the score.',
+  ],
+  keys: '[CLICK] a button · or [LEFT / RIGHT] and [SPACE]',
+  touch: '[TAP] a button on the table',
   pad: true,
   a: 'OK',
   start(api) {

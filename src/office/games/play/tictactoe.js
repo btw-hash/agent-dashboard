@@ -76,6 +76,13 @@ const ease = (t) => 1 - (1 - t) ** 3;
 export default {
   size: [W, H],
   how: 'TAP A SQUARE',
+  rules: [
+    'Three in a row wins.',
+    'Beat the intern, then the dev, then the cat.',
+    'A draw is played again, a loss ends the run.',
+  ],
+  keys: '[CLICK] a square · or [ARROWS] and [SPACE]',
+  touch: '[TAP] a square',
   pad: true,
   a: 'PLACE',
   start(api) {

@@ -34,7 +34,14 @@ function wrap(t) {
 
 export default {
   size: [W, H],
-  how: 'KEYBOARD',
+  how: 'TYPE THE LINE',
+  rules: [
+    'Type the line on the screen, letter for letter.',
+    'A slip turns red: go back and fix it.',
+    'Finish before the build bar runs out. Speed is the score.',
+  ],
+  keys: '[KEYBOARD] type · [BACKSPACE] fix a slip',
+  touch: '[TAP] the screen for the keyboard · [BACKSPACE] fix a slip',
   text: true,
   start(api) {
     const fx = createFx();

@@ -971,22 +971,15 @@ export function installEvents(office, shell) {
     bow(x + 5, y + 10);
   };
   // snow lying in the two panes of a window, clear of the frame between them
+  // the window broken in the fire drill stays broken, then boarded, for half an hour: nothing
+  // hangs on it or falls behind it until it is glazed again
+  const whole = (X) => !(GLASS && X === WIN_X);
   const drift = (X) =>
     [X + 3, X + 20].forEach((x, k) => {
       px(x, 31, 15, 2, '#f4f9ff');
       px(x + (k ? 2 : 1), 30, 6, 1, '#f4f9ff');
       px(x + (k ? 10 : 9), 30, 4, 1, '#f4f9ff');
     });
-  const catHat = () => {
-    const x = Math.round(CAT.x) + (CAT.flip ? -8 : 3),
-      y = Math.round(CAT.y) - (CAT.sit ? 13 : 12);
-    px(x - 2, y - 5, 8, 6, INK);
-    px(x + 3, y - 7, 4, 4, INK);
-    px(x - 1, y - 4, 6, 3, '#e03131');
-    px(x + 3, y - 6, 2, 2, '#e03131');
-    px(x - 1, y - 1, 6, 1, '#fff');
-    px(x + 4, y - 6, 2, 2, '#fff');
-  };
   const PUMPKINS = [
     [524, 60],
     [232, 196],
@@ -1000,6 +993,8 @@ export function installEvents(office, shell) {
     liftOwned = false;
   office.extra.push((T, dt, put, FX) => {
     TT = T;
+    // the cat's hat is drawn into its own sprite (art/pets.js), so it sits on the head
+    CAT.wear = HOL === 'xmas' ? 'xmas' : null;
     for (let i = LATER.length - 1; i >= 0; i--) if (T >= LATER[i][0]) LATER.splice(i, 1)[0][1]();
     if (cur) {
       if (cur.tick) cur.tick(T, dt);
@@ -1261,6 +1256,7 @@ export function installEvents(office, shell) {
     if (HOL === 'ny' || HOL === 'xmas') {
       put(0, () =>
         WINS.forEach((X, w) => {
+          if (!whole(X)) return;
           for (let i = 0; i < 7; i++) {
             const q = (T * 0.22 + i * 0.37 + w * 0.21) % 1;
             px(
@@ -1314,12 +1310,11 @@ export function installEvents(office, shell) {
           if (p.now !== 'sleep' && !p.gone) HAT(Math.round(p.x), Math.round(headTop(p)));
         });
         crowd.guests.forEach((v) => !v.gone && HAT(Math.round(v.x), Math.round(headTop(v))));
-        if (HOL === 'xmas') catHat();
       });
     }
     if (HOL === 'xmas') {
       put(1, () =>
-        WINS.forEach((X) => {
+        WINS.filter(whole).forEach((X) => {
           drift(X);
           wreath(X);
         })

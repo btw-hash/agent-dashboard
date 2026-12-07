@@ -88,6 +88,13 @@ const pip = (R, x, y, col) => {
 export default {
   size: [W, H],
   how: 'TAP TO THROW',
+  rules: [
+    'The crosshair drifts over the board by itself.',
+    'Throw when it is over the number you want.',
+    'Nine darts. The thin rings count double and treble.',
+  ],
+  keys: '[SPACE] or [CLICK] throws',
+  touch: '[TAP] the screen or [THROW]',
   a: 'THROW',
   start(api) {
     const fx = createFx();

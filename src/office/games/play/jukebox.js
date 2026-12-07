@@ -102,6 +102,13 @@ function chart() {
 export default {
   size: [SW, SH],
   how: 'ARROWS ON THE BEAT',
+  rules: [
+    'Arrows fall down the jukebox display.',
+    'Press the same arrow as it lands on the bottom row.',
+    'Hits in a row multiply the score. One song, half a minute.',
+  ],
+  keys: '[ARROWS] hit the notes',
+  touch: '[TAP] the four arrows under the display · or the [D-PAD]',
   pad: true,
   quiet: true,
   start(api) {
