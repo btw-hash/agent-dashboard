@@ -463,10 +463,15 @@ export function createShell(office, net) {
     if (on) teamOpened();
   }
   // the panels hang under the bar, whatever height it wraps to
-  const bar = $('.bar');
-  new ResizeObserver(() => app.style.setProperty('--top', bar.offsetHeight + 6 + 'px')).observe(
-    bar
-  );
+  const bar = $('.bar'),
+    strip = $('.ticker');
+  const insets = () => {
+    app.style.setProperty('--top', bar.offsetHeight + 6 + 'px');
+    office.cam.inset(bar.offsetHeight, strip ? strip.offsetHeight + 10 : 0);
+  };
+  const ro = new ResizeObserver(insets);
+  ro.observe(bar);
+  if (strip) ro.observe(strip);
   $('#teamBtn').onclick = () => setTeam(!app.classList.contains('team'));
 
   let slow = 0;
