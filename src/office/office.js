@@ -128,6 +128,8 @@ export function createOffice({ stage, cv, tagsEl }) {
     crowd,
     names: 'working',
     showGames: false,
+    // things a feature makes tappable for a while: { kind: 'spot', name, r: [x, y, w, h], on() }
+    spots: [],
     showDoors: false,
     picked: null,
     daysOk: 0,
@@ -633,7 +635,7 @@ export function createOffice({ stage, cv, tagsEl }) {
       }
     });
     const h = Office.hov;
-    if (h && (h.kind === 'game' || h.kind === 'door')) {
+    if (h && (h.kind === 'game' || h.kind === 'door' || h.kind === 'spot')) {
       spotTag.hidden = false;
       spotTag.textContent = h.name;
       const [sx, sy] = cam.toScreen(h.x, h.kind === 'game' ? h.y - 8 : h.r[1] - 4);
@@ -659,11 +661,9 @@ export function createOffice({ stage, cv, tagsEl }) {
     if (best) return best;
     const m = GAMES.find((m) => Math.abs(x - m.x) < 9 && Math.abs(y - m.y) < 10);
     if (m) return m;
-    return (
-      DOORS.find(
-        (d) => x >= d.r[0] && x <= d.r[0] + d.r[2] && y >= d.r[1] && y <= d.r[1] + d.r[3]
-      ) || null
-    );
+    const inside = (d) =>
+      x >= d.r[0] && x <= d.r[0] + d.r[2] && y >= d.r[1] && y <= d.r[1] + d.r[3];
+    return DOORS.find(inside) || Office.spots.find((s) => s.on() && inside(s)) || null;
   }
 
   function start() {

@@ -35,6 +35,8 @@ export const FILE = {
   'Ping-pong': 'pingpong',
   // the nineteenth, on the roof: in no list, opened from the roof only
   'Paper planes': 'planes',
+  // the Christmas one: in no list, opened from the tree while the office keeps Christmas
+  'Deck the tree': 'tree',
 };
 const TINT = {
   Hall: '#7aa2f7',
@@ -43,6 +45,7 @@ const TINT = {
   Lounge: '#e0af68',
   Cafe: '#39c5cf',
   Roof: '#ffd23f',
+  Christmas: '#e03131',
 };
 export const FONT = '"Press Start 2P",monospace';
 const KEYS = {
@@ -160,7 +163,7 @@ export function installGames(office) {
     held.clear();
     veil.querySelector('.cab').style.setProperty('--c', TINT[m.room]);
     $('#cabT').textContent = m.name.toUpperCase();
-    $('#cabR').textContent = m.room.toUpperCase() + ' · ' + m.n + '/18';
+    $('#cabR').textContent = m.tag || m.room.toUpperCase() + ' · ' + m.n + '/18';
     $('#cabS').textContent = '0';
     veil.hidden = false;
     slate('load');
@@ -431,6 +434,10 @@ export function installGames(office) {
   office.on(
     'pick',
     (a) => {
+      if (a && a.kind === 'spot' && a.game) {
+        open(a.game);
+        return true;
+      }
       if (!a || a.kind !== 'game') return false;
       open(a);
       return true;
