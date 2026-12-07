@@ -646,6 +646,13 @@ input:focus-visible {
   color: var(--text-dim);
   font-size: 11px;
 }
+.clip {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #04060a;
+  border: 1px solid var(--border);
+}
 .code {
   display: flex;
   gap: 6px;

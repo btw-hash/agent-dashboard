@@ -212,6 +212,21 @@ describe('http api', () => {
     expect([403, 404]).toContain(res.status);
   });
 
+  it('serves a video with its type and answers byte ranges', async () => {
+    fs.writeFileSync(path.join(staticDir, 'clip.mp4'), Buffer.from('0123456789'));
+    const whole = await fetch(base + '/clip.mp4');
+    expect(whole.headers.get('content-type')).toBe('video/mp4');
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    const part = await fetch(base + '/clip.mp4', { headers: { Range: 'bytes=2-5' } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe('bytes 2-5/10');
+    expect(await part.text()).toBe('2345');
+    const tail = await fetch(base + '/clip.mp4', { headers: { Range: 'bytes=-3' } });
+    expect(await tail.text()).toBe('789');
+    const past = await fetch(base + '/clip.mp4', { headers: { Range: 'bytes=20-' } });
+    expect(past.status).toBe(416);
+  });
+
   it('answers the health check without CORS headers', async () => {
     const res = await fetch(base + '/api/health');
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
