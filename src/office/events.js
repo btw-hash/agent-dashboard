@@ -971,6 +971,9 @@ export function installEvents(office, shell) {
     bow(x + 5, y + 10);
   };
   // snow lying in the two panes of a window, clear of the frame between them
+  // the window broken in the fire drill stays broken, then boarded, for half an hour: nothing
+  // hangs on it or falls behind it until it is glazed again
+  const whole = (X) => !(GLASS && X === WIN_X);
   const drift = (X) =>
     [X + 3, X + 20].forEach((x, k) => {
       px(x, 31, 15, 2, '#f4f9ff');
@@ -1253,6 +1256,7 @@ export function installEvents(office, shell) {
     if (HOL === 'ny' || HOL === 'xmas') {
       put(0, () =>
         WINS.forEach((X, w) => {
+          if (!whole(X)) return;
           for (let i = 0; i < 7; i++) {
             const q = (T * 0.22 + i * 0.37 + w * 0.21) % 1;
             px(
@@ -1310,7 +1314,7 @@ export function installEvents(office, shell) {
     }
     if (HOL === 'xmas') {
       put(1, () =>
-        WINS.forEach((X) => {
+        WINS.filter(whole).forEach((X) => {
           drift(X);
           wreath(X);
         })
