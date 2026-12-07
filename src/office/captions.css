@@ -2,7 +2,7 @@
    The square repeats the colour of the square over the head. */
 .cap {
   position: absolute;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, var(--up, -100%));
   margin-top: -4px;
   padding: 3px 7px 3px 6px;
   display: flex;
@@ -57,13 +57,24 @@
 .cap.err::before {
   background: #ff4b4b;
 }
+/* under the feet, when the usual place is covered by a panel: the tail points up */
+.cap.under {
+  --up: 0%;
+  margin-top: 4px;
+}
+.cap.under::after {
+  top: -4px;
+  bottom: auto;
+  border-top: 1px solid #12132a;
+  border-bottom: 0;
+}
 .cap.out {
   opacity: 0;
 }
 @keyframes capin {
   from {
     opacity: 0;
-    transform: translate(-50%, -100%) translateY(5px);
+    transform: translate(-50%, var(--up, -100%)) translateY(5px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

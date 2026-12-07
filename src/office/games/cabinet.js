@@ -144,6 +144,11 @@ export function installGames(office) {
         (CAB.stale
           ? '<span>THE OFFICE WAS UPDATED</span><button id="go" class="blink">RELOAD</button>'
           : '<span>OUT OF ORDER</span>');
+    // a screen too small for the rules (a phone on its side) lends them the whole cabinet
+    $('#crt').appendChild(c);
+    const big = kind === 'title' && !!d && c.scrollHeight > c.clientHeight + 1;
+    c.classList.toggle('whole', big);
+    if (big) veil.querySelector('.cab').appendChild(c);
     const b = c.querySelector('#go');
     if (b) b.onclick = d || kind === 'over' ? play : () => location.reload();
   }

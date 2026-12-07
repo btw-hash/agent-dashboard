@@ -87,6 +87,9 @@ export function installCaptions(office) {
     }
     if (!c) {
       c = { el: document.createElement('div') };
+      // hidden until the next frame gives it a place: a line sent from outside the frame would
+      // otherwise flash in the corner
+      c.el.style.visibility = 'hidden';
       box.appendChild(c.el);
       live.set(p, c);
     }
@@ -151,6 +154,22 @@ export function installCaptions(office) {
         d = (!c || c.how === 'hover') && doing(h);
       if (d) show(h, d[0], d[1], 'hover');
     }
+    if (!live.size) return;
+    // the bar and the quest panel lie over the top of the office: a line that would end up
+    // under one of them goes under the person's feet instead
+    const edge = box.getBoundingClientRect(),
+      covers = [...document.querySelectorAll('.bar, .qtrack')]
+        .filter((e) => !e.hidden)
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width && r.height),
+      covered = (l, t, w, h) =>
+        covers.some(
+          (r) =>
+            l + edge.left < r.right &&
+            l + w + edge.left > r.left &&
+            t + edge.top < r.bottom &&
+            t + h + edge.top > r.top
+        );
     const wide = box.clientWidth,
       placed = [];
     for (const [p, c] of live) {
@@ -179,7 +198,14 @@ export function installCaptions(office) {
             foot - c.h - 8 < q.foot
           )
             foot = q.foot - q.h - 9;
-      placed.push({ cx, w: c.w, h: c.h, foot });
+      const feet = office.cam.toScreen(p.x, p.y)[1] + 4,
+        under =
+          covered(cx - c.w / 2, foot - c.h - 4, c.w, c.h) &&
+          !covered(cx - c.w / 2, feet + 4, c.w, c.h);
+      if (under) foot = feet;
+      placed.push({ cx, w: c.w, h: c.h, foot: under ? foot + c.h + 8 : foot });
+      c.el.classList.toggle('under', under);
+      c.el.style.visibility = '';
       c.el.style.left = cx + 'px';
       c.el.style.top = foot + 'px';
       c.el.style.setProperty('--tail', Math.max(8 - c.w / 2, Math.min(c.w / 2 - 8, x - cx)) + 'px');

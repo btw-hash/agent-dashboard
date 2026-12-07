@@ -11,6 +11,7 @@
     max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
 }
 .cab {
+  position: relative;
   --c: #ff4fd8;
   --mark: #ffd23f;
   width: min(780px, 100%, calc((100dvh - 230px) * 4 / 3 + 190px));
@@ -182,9 +183,17 @@
 }
 /* the start screen: the game's first frame shows through, the rules sit on top */
 .slate.rules {
+  overflow-y: auto;
   gap: clamp(7px, 2.2cqw, 14px);
   padding: clamp(8px, 2.6cqw, 18px);
   background: linear-gradient(rgba(4, 6, 10, 0.9), rgba(4, 6, 10, 0.8));
+}
+/* when the game's screen is too small for them, the rules cover the whole cabinet */
+.slate.whole {
+  z-index: 5;
+  justify-content: safe center;
+  background: rgba(4, 6, 10, 0.95);
+  container-type: inline-size;
 }
 .slate h4 {
   margin: 0;
