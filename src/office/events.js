@@ -832,6 +832,25 @@ export function installEvents(office, shell) {
   }
   setHoliday();
   if (HOL === 'xmas') shell.news('The Secret Santa list is on the fridge. No peeking.');
+  if (HOL === 'xmas') shell.news('The tree in the corner is a game now. Tap it to deck it.');
+  // the tree is a game while it stands: tap it to deck it
+  office.spots.push({
+    kind: 'spot',
+    id: 'tree',
+    name: 'Deck the tree',
+    r: [10, 26, 36, 64],
+    x: 28,
+    y: 30,
+    on: () => HOL === 'xmas',
+    game: {
+      name: 'Deck the tree',
+      room: 'Christmas',
+      n: 0,
+      x: 28,
+      y: 60,
+      tag: 'HALL · CHRISTMAS ONLY',
+    },
+  });
   const HAT = (x, top) => {
     px(x - 6, top - 1, 12, 3, INK);
     px(x - 5, top - 5, 10, 4, INK);
@@ -1567,6 +1586,7 @@ export function installEvents(office, shell) {
     holiday(mode) {
       holMode = mode;
       setHoliday();
+      if (HOL === 'xmas') shell.news('The tree in the corner is a game now. Tap it to deck it.');
       if (!list.hidden) drawList();
     },
     busy: () => (cur ? cur.name : null),

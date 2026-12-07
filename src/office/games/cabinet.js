@@ -8,7 +8,9 @@ import { panel, CLOSE } from '../shell/panels.js';
 //     unit: '', text: false, quiet: false, start(api) }
 // how is the three words under the score. rules are the three lines of the start screen, in plain
 // words: what you do, how, when it ends. keys and touch say what to press with a mouse and keys or
-// with a finger; a word in [brackets] is drawn as a key
+// with a finger; a word in [brackets] is drawn as a key. a is the big round button's word; a game
+// whose button is good for one moment only leaves it out and calls api.button('WORD') then, and
+// api.button('') to put it away
 // and start(api) returns any of { key(k), up(k), tap(x, y), move(x, y), hold(x, y), char(ch), tick(dt), draw(ctx) }.
 // k is 'up' | 'down' | 'left' | 'right' | 'a'. The frame owns the loop, the exit and the scores:
 // the game reports through api.score(n) and ends with api.over(n). The frame clicks on every press unless
@@ -35,6 +37,8 @@ export const FILE = {
   'Ping-pong': 'pingpong',
   // the nineteenth, on the roof: in no list, opened from the roof only
   'Paper planes': 'planes',
+  // the Christmas one: in no list, opened from the tree while the office keeps Christmas
+  'Deck the tree': 'tree',
 };
 const TINT = {
   Hall: '#7aa2f7',
@@ -43,6 +47,7 @@ const TINT = {
   Lounge: '#e0af68',
   Cafe: '#39c5cf',
   Roof: '#ffd23f',
+  Christmas: '#e03131',
 };
 export const FONT = '"Press Start 2P",monospace';
 const KEYS = {
@@ -160,7 +165,7 @@ export function installGames(office) {
     held.clear();
     veil.querySelector('.cab').style.setProperty('--c', TINT[m.room]);
     $('#cabT').textContent = m.name.toUpperCase();
-    $('#cabR').textContent = m.room.toUpperCase() + ' · ' + m.n + '/18';
+    $('#cabR').textContent = m.tag || m.room.toUpperCase() + ' · ' + m.n + '/18';
     $('#cabS').textContent = '0';
     veil.hidden = false;
     slate('load');
@@ -201,9 +206,7 @@ export function installGames(office) {
         // a game that cannot be drawn cold keeps the dark screen
       }
     $('#dpad').style.visibility = d && d.pad ? 'visible' : 'hidden';
-    const a = $('#btnA');
-    a.style.visibility = d && d.a ? 'visible' : 'hidden';
-    a.textContent = (d && d.a) || 'A';
+    setA(d && d.a);
     $('#cabHow').textContent = d ? d.how : '';
     $('#coin').textContent = d ? '1 CREDIT' : 'NO CREDIT';
     const crt = $('#crt');
@@ -213,6 +216,11 @@ export function installGames(office) {
     slate('title');
     board();
   }
+  function setA(word) {
+    const a = $('#btnA');
+    a.style.visibility = word ? 'visible' : 'hidden';
+    a.textContent = word || 'A';
+  }
   function play() {
     const d = CAB.d;
     if (!d) return;
@@ -221,6 +229,7 @@ export function installGames(office) {
     sound.unlock();
     sound.play('start');
     CAB.state = 'play';
+    setA(d.a);
     office.emit('did', 'play', CAB.m.name);
     held.clear();
     CAB.run = d.start({
@@ -228,6 +237,7 @@ export function installGames(office) {
       h: scr.height,
       font: FONT,
       held: (k) => held.has(k),
+      button: (word) => CAB.state === 'play' && setA(word),
       score(n) {
         $('#cabS').textContent = fmt(n);
       },
@@ -431,6 +441,10 @@ export function installGames(office) {
   office.on(
     'pick',
     (a) => {
+      if (a && a.kind === 'spot' && a.game) {
+        open(a.game);
+        return true;
+      }
       if (!a || a.kind !== 'game') return false;
       open(a);
       return true;

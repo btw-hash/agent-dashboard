@@ -20,7 +20,11 @@ export function createCamera(stage, cv, { onSmall } = {}) {
     SB = 1,
     RATE = 3.2,
     HOLD = false,
-    intro = 0;
+    intro = 0,
+    // what lies over the stage at the top (the bar) and the bottom (the news): a floor taller than
+    // the view may be dragged so that its edge clears them
+    PT = 0,
+    PB = 0;
 
   function aim(glide) {
     const fit = Math.min(vw / LW, vh / LH),
@@ -33,13 +37,14 @@ export function createCamera(stage, cv, { onSmall } = {}) {
       LW * S >= vw
         ? Math.min(0, Math.max(vw - LW * S, Math.round(vw / 2 - CX * S)))
         : Math.round((vw - LW * S) / 2);
+    const mid = PT + (vh - PT - PB) / 2;
     OY =
       LH * S >= vh
-        ? Math.min(0, Math.max(vh - LH * S, Math.round(vh / 2 - CY * S)))
+        ? Math.min(PT, Math.max(vh - PB - LH * S, Math.round(mid - CY * S)))
         : Math.round((vh - LH * S) / 2);
     if (!soft) {
       CX = (vw / 2 - OX) / S;
-      CY = (vh / 2 - OY) / S;
+      CY = ((LH * S >= vh ? mid : vh / 2) - OY) / S;
       TX = CX;
       TY = CY;
     }
@@ -96,6 +101,12 @@ export function createCamera(stage, cv, { onSmall } = {}) {
     },
     get s() {
       return S;
+    },
+    inset(top, bottom) {
+      if (top === PT && bottom === PB) return;
+      PT = top;
+      PB = bottom;
+      place(true);
     },
     get size() {
       return [vw, vh];
