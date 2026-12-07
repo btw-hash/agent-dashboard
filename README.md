@@ -12,10 +12,11 @@ agents in it are simulated.
 ## Run it
 
 ```bash
-npm install
-npm run build
-npm start          # http://localhost:3737
+npx btw-agent-office          # http://localhost:3737, opens the browser
 ```
+
+Needs Node 18 or newer. `--port 4000` picks another port, `--no-open` keeps the browser
+closed. From a clone: `npm install && npm run build && npm start`.
 
 The server reads the Claude Code session logs on this machine (`~/.claude/projects`) and
 shows each session as a person. Nothing about the work leaves the server: the page gets

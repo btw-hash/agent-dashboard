@@ -1,5 +1,5 @@
 {
-  "name": "agent-dashboard",
+  "name": "btw-agent-office",
   "version": "3.0.0",
   "description": "A pixel-art office where every running AI agent is a person",
   "main": "server.js",
@@ -16,9 +16,15 @@
     "prepare": "husky",
     "prepublishOnly": "npm run build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "claude-code",
+    "ai-agents",
+    "pixel-art",
+    "dashboard",
+    "visualization"
+  ],
+  "author": "BTW Studio",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "chokidar": "^3.6.0",
@@ -39,12 +45,20 @@
     "*.{ts,tsx,js,jsx,json,md,css}": "prettier --write"
   },
   "bin": {
-    "agent-office": "bin/agent-office.js"
+    "btw-agent-office": "bin/agent-office.js"
   },
   "files": [
     "bin",
     "server.js",
     "src/server",
     "dist"
-  ]
+  ],
+  "homepage": "https://office.btwstudio.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/btw-hash/agent-dashboard.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

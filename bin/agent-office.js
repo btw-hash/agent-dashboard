@@ -10,7 +10,7 @@ const flag = (name) => {
 if (args.includes('--help') || args.includes('-h')) {
   console.log(`Agent Office: your running agents as people in a pixel office.
 
-  npx agent-office [--port 3737] [--host 127.0.0.1] [--no-open]
+  npx btw-agent-office [--port 3737] [--host 127.0.0.1] [--no-open]
 
 Reads Claude Code session logs on this machine and listens for
 POST /api/event {"agent":"my-bot","state":"working"} from anything else.
