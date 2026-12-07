@@ -9,30 +9,44 @@ import { BADGE } from './details/ui.js';
 // the old achievements, which nothing points at. Whoever finishes the main quest and the
 // handbook gets one more floor in the lift. All of it lives in this browser only.
 const STORE = 'agent_office_quests';
-// id, title, what the cat says ({n} is the visitor's own agent)
+// id, title, what the cat says ({n} is the visitor's own agent), and the same in a few words for a phone
 const MAIN = [
   [
     'meet',
     'Meet the team',
     'Hi, boss. I run this place. Everyone you see is an AI agent at work. Tap one.',
+    'Tap anyone. They are all AI agents.',
   ],
   [
     'hire',
     'Hire an agent of your own',
     'Now hire one yourself. Give it a name and it comes up in the lift.',
+    'Name your own agent.',
   ],
   [
     'done',
     'See a task through',
     '{n} is at the desk and already working. Tell it the task is done.',
+    'Tell {n} the task is done.',
   ],
-  ['rest', 'Send it on a break', 'Confetti. Agents rest too: send {n} for a coffee.'],
+  [
+    'rest',
+    'Send it on a break',
+    'Confetti. Agents rest too: send {n} for a coffee.',
+    'Send {n} for a coffee.',
+  ],
   [
     'play',
     'Play something downstairs',
     'On a break they play. So can you: every machine down there works.',
+    'Play any game downstairs.',
   ],
-  ['door', 'Open the door to real agents', 'Last thing. See how real agents get in here.'],
+  [
+    'door',
+    'Open the door to real agents',
+    'Last thing. See how real agents get in here.',
+    'See how real agents get in.',
+  ],
 ];
 // id, title, where to look; what to light up when the visitor asks "show me":
 // a button of the bar ('#id'), a spot in the office ([x, y]) or 'cat'
@@ -264,9 +278,11 @@ export function installQuests(office, shell, net, stats, features) {
       '</span><button class="pclose" data-a="quit" aria-label="Stop the quest">&times;</button></div>' +
       '<p class="qsay"><b>THE CAT · ' +
       esc(q[1].toUpperCase()) +
-      '</b>' +
+      '</b><span class="qlong">' +
       esc(hiring && id === 'hire' ? n + ' is on the way up in the lift.' : q[2].replace('{n}', n)) +
-      '</p><div class="qact">' +
+      '</span><span class="qshort">' +
+      esc(hiring && id === 'hire' ? n + ' is coming up.' : q[3].replace('{n}', n)) +
+      '</span></p><div class="qact">' +
       act +
       '</div>';
     track.hidden = false;

@@ -185,20 +185,22 @@ export function createShell(office, net) {
       el.style.opacity = 1;
     }, 300);
   }
+  const narrow = () => matchMedia('(max-width: 760px)').matches;
   office.on('event', (type, p) => {
     if (type === 'cheer') {
       lastEvent = { p, at: performance.now() };
       feedHot.push(p.name + ' finished a task.');
-      if (!tv) toast(p.name + ' finished a task');
+      // on a phone the line over the head says it; a toast there would cover the office
+      if (!tv && !narrow()) toast(p.name + ' finished a task');
     }
     if (type === 'palm') {
       lastEvent = { p, at: performance.now() };
       feedHot.push(p.name + ' hit a tool error. Again.');
-      if (!tv) toast(p.name + ' hit a tool error', true);
+      if (!tv && !narrow()) toast(p.name + ' hit a tool error', true);
     }
     if (type === 'join') {
       feedHot.push(p.name + ' joined the office.');
-      toast(p.name + ' is at the desk');
+      if (!narrow()) toast(p.name + ' is at the desk');
     }
     if (type === 'arrive' && awaited && p.name === awaited) {
       awaited = null;

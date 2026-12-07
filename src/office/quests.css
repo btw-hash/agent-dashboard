@@ -258,7 +258,24 @@
   color: var(--text-dim);
 }
 
+.qsay .qshort {
+  display: none;
+}
+
 @media (max-width: 760px) {
+  /* a phone shows the office, not reading: the cat says a few words, the sign and the log only
+     name things */
+  .qsay b,
+  .qsay .qlong,
+  .qsign > p:not(.qfrom),
+  .qlegend,
+  .qways span,
+  .qlog li small {
+    display: none;
+  }
+  .qsay .qshort {
+    display: inline;
+  }
   /* the office's own panels are bottom sheets on a phone, so the cat's line goes under the bar */
   .qtrack {
     top: var(--top);

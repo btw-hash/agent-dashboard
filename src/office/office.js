@@ -669,11 +669,37 @@ export function createOffice({ stage, cv, tagsEl }) {
     spotTag.className = 'tag spot';
     spotTag.hidden = true;
     tagsEl.appendChild(spotTag);
+    // two fingers pinch the camera in and out, one whole step at a time, like the + and - buttons
+    const fingers = new Map();
+    let pinch = null;
+    const spread = () => {
+      const [a, b] = [...fingers.values()];
+      return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+    };
     cv.addEventListener('pointerdown', (e) => {
       cv.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'touch') fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 2) {
+        drag = null;
+        pinch = { d: spread() };
+        return;
+      }
+      if (pinch) return;
       drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, m: 0 };
     });
     cv.addEventListener('pointermove', (e) => {
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch) {
+        if (fingers.size < 2) return;
+        const r = spread() / pinch.d;
+        if (r > 1.25 || r < 0.8) {
+          cam.touched = true;
+          cam.zoom(r > 1 ? 1 : -1);
+          pinch.d = spread();
+          emit('drag');
+        }
+        return;
+      }
       if (drag) {
         const dx = e.clientX - drag.x,
           dy = e.clientY - drag.y;
@@ -689,6 +715,13 @@ export function createOffice({ stage, cv, tagsEl }) {
       }
     });
     cv.addEventListener('pointerup', (e) => {
+      fingers.delete(e.pointerId);
+      // the fingers of a pinch press nothing when they lift
+      if (pinch) {
+        if (!fingers.size) pinch = null;
+        drag = null;
+        return;
+      }
       const moved = drag && drag.m > 4;
       drag = null;
       if (moved) return;
@@ -696,7 +729,9 @@ export function createOffice({ stage, cv, tagsEl }) {
       if (a === CAT) Office.hearts(CAT.x, CAT.y - 16);
       emit('pick', a, Office.at);
     });
-    cv.addEventListener('pointercancel', () => {
+    cv.addEventListener('pointercancel', (e) => {
+      fingers.delete(e.pointerId);
+      if (!fingers.size) pinch = null;
       drag = null;
     });
     cv.addEventListener('pointerleave', () => {
