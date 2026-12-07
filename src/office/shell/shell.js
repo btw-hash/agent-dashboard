@@ -393,6 +393,11 @@ export function createShell(office, net) {
         if (ok) office.emit('did', 'signal', state, name);
       })
   );
+  // the clip plays only while it can be seen: the sheet open on the Claude Code tab
+  const clip = $('#ccClip');
+  new IntersectionObserver(([e]) =>
+    e.isIntersecting ? clip.play().catch(() => {}) : clip.pause()
+  ).observe(clip);
   let rolePicked = false;
   function setRole(r) {
     $$('.whotab').forEach((b) => b.setAttribute('aria-selected', b.dataset.role === r));

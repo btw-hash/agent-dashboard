@@ -11,6 +11,9 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.webp': 'image/webp',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
@@ -148,8 +151,29 @@ function createHandler({ office, staticDir, token, version }) {
         res.writeHead(404);
         return res.end(decoded === '/' ? 'Run "npm run build" first.' : 'Not found');
       }
+      const type = MIME[path.extname(filePath)] || 'application/octet-stream';
+      // Safari plays a video only when the server answers byte ranges
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range && (range[1] || range[2])) {
+        const size = data.length;
+        const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        if (start > end || start >= size) {
+          res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+          return res.end();
+        }
+        res.writeHead(206, {
+          'Content-Type': type,
+          'Content-Length': end - start + 1,
+          'Content-Range': `bytes ${start}-${end}/${size}`,
+          'Accept-Ranges': 'bytes',
+        });
+        return res.end(data.subarray(start, end + 1));
+      }
       res.writeHead(200, {
-        'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
+        'Content-Type': type,
+        'Content-Length': data.length,
+        'Accept-Ranges': 'bytes',
       });
       res.end(data);
     });
