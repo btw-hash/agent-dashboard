@@ -105,7 +105,8 @@ export default {
   keys: '[ARROWS] pick a colour · [SPACE] the star',
   touch: '[TAP] a ball on the right · [STAR] at the end',
   pad: true,
-  a: 'STAR',
+  // the round button shows up only when the star is ready: all game long it would read as START
+  a: '',
   start(api) {
     const fx = createFx();
     let tree = 0,
@@ -142,6 +143,7 @@ export default {
       phase = 'deck';
       starY = 0;
       lit = 0;
+      if (api.button) api.button('');
     }
     setTree(0);
     api.score(0);
@@ -170,6 +172,7 @@ export default {
       fx.burst(h.x, h.y, [BALL[f.k].col, '#fff'], 4, 26);
       if (hooks.every((q) => q.on)) {
         phase = 'star';
+        if (api.button) api.button('STAR');
         fx.pop(CX, 30, 'NOW THE STAR', '#ffd23f');
       }
     }
@@ -177,6 +180,7 @@ export default {
       if (phase !== 'star') return;
       phase = 'fly';
       starY = 0.001;
+      if (api.button) api.button('');
     }
 
     return {
@@ -233,6 +237,7 @@ export default {
           left = Math.max(0, left - dt);
           if (left <= 0) {
             phase = 'out';
+            if (api.button) api.button('');
             wait = 1.6;
             fx.shake(4);
           }
