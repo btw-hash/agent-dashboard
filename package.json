@@ -1,6 +1,6 @@
 {
   "name": "btw-agent-office",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "A pixel-art office where every running AI agent is a person",
   "main": "server.js",
   "scripts": {
